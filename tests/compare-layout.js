@@ -9,7 +9,7 @@ run(async open => {
   const read = async (map, file) => {
     const p = await open({}, {track: map, gq: 'Fast'}, file), r = await p.evaluate(() => {
       const c = costa, q = a => JSON.stringify(a, (k, v) => typeof v == 'number' ? +v.toFixed(3) : v);
-      return {track: q(c.track.map(t => [t.x, t.y, t.z])), ramps: q(c.ramps.map(r => [r.x, r.y, r.z, r.a])), coins: q(c.coins.map(k => [k.x, k.z])), houses: q(c.houses.map(h => [h.x, h.z])), ground: q([...Array(400)].map((_, i) => c.height(i * 2.3 - 450, i * 1.7 - 300)))};
+      return {track: q(c.track.map(t => [t.x, t.y, t.z])), ramps: q(c.ramps.map(r => [r.x, r.y, r.z, r.a])), coins: q(c.coins.map(k => [k.x, k.z])), houses: q(c.houses.map(h => [h.x, h.z])), ground: q([...Array(700)].map((_, i) => { const a = i * 2.4, r = 14.3 * Math.sqrt(i); return c.height(Math.cos(a) * r, Math.sin(a) * r); }))};
     });
     await p.context().close(); return r;
   };

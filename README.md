@@ -18,12 +18,12 @@ The menu is one page per choice: game type, level, city, time of day, then car. 
 
 | Map | Length | What it is like |
 |---|---|---|
-| Palm Coast | 2.5 km | Seaside loop past villages, palms and beaches |
-| Red Canyon | 3.3 km | Desert hairpins, stepped mesas and stone arches |
-| Frost Ridge | 3 km | Snowy mountain pass with less grip |
-| Harbour City | 3 km | Street circuit between tower blocks, best at night |
+| Palm Coast | 2.5 km | Seaside loop past palm avenues, small hotels and beach clubs, with a pier of huts over the water |
+| Red Canyon | 3.3 km | Desert hairpins inside a ring of layered cliffs, with rock towers, a telegraph line, a filling station and tumbleweed |
+| Frost Ridge | 3 km | Snowy mountain pass through deep forest, with a working chairlift. The ploughed middle of the road grips better than its edges |
+| Harbour City | 3 km | Street circuit under neon signs and an elevated railway, with a container port. It rains at night |
 
-Each map can be driven by day, at sunset or at night. The tarmac turns damp and reflective at night.
+Each map can be driven by day, at sunset or at night. The tarmac turns damp and reflective at night. Clouds drift and shade the ground, plants sway in the wind, and each map has its own light and weather: blowing dust, snowfall and northern lights, or rain.
 
 ## Cars
 

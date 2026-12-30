@@ -4,7 +4,8 @@ run(async open => {
   const p = await open({}, {mode: 'Free drive', track: 'Palm Coast', traffic: 'Easy', gq: 'Fast'}), all = {};
   for (const car of ['Comet', 'Mako', 'Badger']) {
     const r = all[car] = await p.evaluate(car => {
-      const c = costa; c.opt.car = car; c.begin();
+      const c = costa; c.opt.car = car; c.begin(); c.cells.clear(); // no scenery to hit: this measures the car
+     
       const m = c.s.me, k = c.keys, go = n => { for (let i = 0; i < n; i++) c.tick(1 / 60); }, clear = () => { for (const q in k) k[q] = 0; };
       const angle = () => Math.abs(Math.asin(m.vr / Math.max(Math.hypot(m.vx, m.vz), 1)) * 57.3);
       const put = (x, z, h, v) => { clear(); Object.assign(m, {x, z, h, vx: Math.sin(h) * v, vz: Math.cos(h) * v, y: c.height(x, z), vy: 0, st: 0, w: 0, dr: 0, ds: 0, ws: 0, nitro: 1, nb: 0, gear: 1, ground: true}); for (const e of c.s.cars) if (e != m) e.x = e.z = 9e3; };

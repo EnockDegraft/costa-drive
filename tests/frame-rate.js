@@ -7,7 +7,8 @@ run(async open => {
     for (const fps of [30, 60, 144]) {
       const p = await open({}, {mode: 'Free drive', track: 'Palm Coast', traffic: 'Easy', gq: 'Fast'});
       res[fps] = await p.evaluate(async ([fps, mode]) => {
-        const c = costa; c.begin(); c.auto(200);
+        const c = costa; c.begin(); c.auto(200); c.cells.clear(); // no scenery to hit: this compares frame rates
+       
         for (let i = 0; i < mode; i++) window.dispatchEvent(new KeyboardEvent('keydown', {code: 'KeyC'}));
         let next = null; window.requestAnimationFrame = f => (next = f, 1); // take over the clock
         for (let i = 0; i < 100 && !next; i++) await new Promise(r => setTimeout(r, 50));
@@ -15,7 +16,7 @@ run(async open => {
         let now = performance.now(); const frame = () => { const g = next; next = null; g(now); }; frame();
         const m = c.s.me, k = c.keys, out = [], t0 = now; for (const q in k) k[q] = 0; m.nitro = 1;
         for (let i = 1; i <= fps * 2.5; i++) {
-          const t = i / fps; // stops before the car can reach a wall
+          const t = i / fps;
           now = t0 + t * 1000;
           k.up = +(t < 1.4 || t > 2); k.down = +(t >= 1.4 && t <= 2); k.nitro = +(t > .3 && t < 1); k.right = +(t > 2 && t < 2.4);
           frame();

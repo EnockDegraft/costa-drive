@@ -1,6 +1,7 @@
 // Every map: a full race, all ramps, police chases, and getting busted when parked.
 // Usage: node maps.js [map name] [Day|Sunset|Night]
 const {run, check, shot, chaseBot, MAPS} = require('./lib');
+const LANDMARKS = {'Palm Coast': ['pier', 'beach', 'hotel0', 'hotel1', 'hotel2', 'hotel3'], 'Red Canyon': ['gas', 'tank', 'pump', 'rock'], 'Frost Ridge': ['lift', 'home'], 'Harbour City': ['port', 'rail', 'street']};
 const [, , only, tod = 'Day'] = process.argv;
 run(async open => {
   for (const map of only ? [only] : MAPS) {
@@ -8,6 +9,13 @@ run(async open => {
     const p = await open({viewport: {width: 900, height: 560}}, {track: map, laps: '1', tod, mode: 'Race'});
     const size = await p.evaluate(() => ({ramps: costa.ramps.length, coins: costa.coins.length, km: costa.TN * .003}));
     ok('has 8 ramps and 40 coins', size.ramps == 8 && size.coins == 40, `${size.ramps} ramps, ${size.coins} coins, ${size.km.toFixed(1)} km`);
+
+    const place = await p.evaluate(() => {
+      const c = costa, solid = [...c.cells.values()].flat().filter(o => !o.l); // rails follow the road edge and are left out
+      return {marks: Object.keys(c.L.view).filter(k => c.L.view[k]), solid: solid.length, road: solid.filter(o => c.roadD(o.x, o.z) - o.r < 8).length, coin: c.coins.filter(q => solid.some(o => Math.hypot(o.x - q.x, o.z - q.z) < o.r + 1.5)).length};
+    });
+    ok('landmarks are there', LANDMARKS[map].every(k => place.marks.includes(k)), place.marks.join(', '));
+    ok('scenery keeps off the road and the coins', !place.road && !place.coin, `${place.solid} solid things, ${place.road} on the road, ${place.coin} on a coin`);
 
     await p.evaluate(() => { costa.begin(); let i = 0; while (costa.s.me.prog < costa.TN * .2 && i++ < 6000) costa.auto(1); });
     await shot(p, `${id}-race`);
