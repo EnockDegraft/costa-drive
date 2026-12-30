@@ -26,6 +26,8 @@ This takes a minute or two and ends with an error code if anything failed. It ru
 | `node adventure.js 1 8` | Plays the given Adventure levels (all 12 if you give none) |
 | `node menus.js` | Menu pages on desktop and phone, starting each mode, and Adventure unlocking |
 | `node split-screen.js` | Two-player controls and all five cameras |
+| `node ghana-road.js` | Ghana Road is an extra map: its menu card, every mode, its own records, and the game without its file |
+| `node map-switch.js` | Switching through all maps three times: each rebuilds the same and leaves nothing in memory |
 | `node handling.js` | Launch, corners, drifts, tyre load, nitro and wall recovery for each car |
 | `node frame-rate.js` | Same movement at 30, 60 and 144 frames a second |
 | `npm run layout -- <commit>` | Tracks, ramps, coins and houses have not moved since that commit |

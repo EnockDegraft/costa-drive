@@ -2,7 +2,7 @@
 const {chromium} = require('playwright'), fs = require('fs'), path = require('path');
 const GAME = path.join(__dirname, '..', 'index.html'), SHOTS = path.join(__dirname, 'shots');
 const THREE = path.join(__dirname, 'node_modules/three/build/three.min.js');
-const MAPS = ['Palm Coast', 'Red Canyon', 'Frost Ridge', 'Harbour City'];
+const MAPS = ['Palm Coast', 'Red Canyon', 'Frost Ridge', 'Harbour City', 'Ghana Road'];
 
 let failed = 0;
 const check = (name, ok, info = '') => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${info === '' ? '' : ': ' + info}`); };

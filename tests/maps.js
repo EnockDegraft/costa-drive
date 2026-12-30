@@ -1,7 +1,7 @@
 // Every map: a full race, all ramps, police chases, and getting busted when parked.
 // Usage: node maps.js [map name] [Day|Sunset|Night]
 const {run, check, shot, chaseBot, MAPS} = require('./lib');
-const LANDMARKS = {'Palm Coast': ['pier', 'beach', 'hotel0', 'hotel1', 'hotel2', 'hotel3'], 'Red Canyon': ['gas', 'tank', 'pump', 'rock'], 'Frost Ridge': ['lift', 'home'], 'Harbour City': ['port', 'rail', 'street']};
+const LANDMARKS = {'Palm Coast': ['pier', 'beach', 'hotel0', 'hotel1', 'hotel2', 'hotel3'], 'Red Canyon': ['gas', 'tank', 'pump', 'rock'], 'Frost Ridge': ['lift', 'home'], 'Harbour City': ['port', 'rail', 'street'], 'Ghana Road': ['station', 'circle', 'statue', 'apenkwa', 'pokuase', 'legon', 'clock', 'airport', 'tower', 'footbridge']};
 const [, , only, tod = 'Day'] = process.argv;
 run(async open => {
   for (const map of only ? [only] : MAPS) {

@@ -8,7 +8,7 @@ The menu is one page per choice: game type, level, city, time of day, then car. 
 
 ## Modes
 
-- **Adventure:** 12 levels across the four maps, with checkpoint dashes, coin runs, races, timed laps, a stunt show and police chases. Each gives up to three stars, and finishing a level opens the next.
+- **Adventure:** 12 levels across the four original maps, with checkpoint dashes, coin runs, races, timed laps, a stunt show and police chases. Each gives up to three stars, and finishing a level opens the next.
 - **Race:** 1, 3 or 5 laps against computer drivers on Easy, Medium or Hard, or against no rivals at all.
 - **Two players:** split-screen racing on one keyboard, with or without computer drivers.
 - **Free drive:** explore any map, find 40 coins, hit 8 ramps and score drifts. The level sets how much traffic there is.
@@ -22,6 +22,7 @@ The menu is one page per choice: game type, level, city, time of day, then car. 
 | Red Canyon | 3.3 km | Desert hairpins inside a ring of layered cliffs, with rock towers, a telegraph line, a filling station and tumbleweed |
 | Frost Ridge | 3 km | Snowy mountain pass through deep forest, with a working chairlift. The ploughed middle of the road grips better than its edges |
 | Harbour City | 3 km | Street circuit under neon signs and an elevated railway, with a container port. It rains at night |
+| Ghana Road | 2.5 km | Accra: past Neoplan Station and Kwame Nkrumah Circle, north on the N6 to the Pokuase Interchange, and back by Kwabenya, Haatso, Legon, Airport City and Ako Adjei. The N1 is the short cut |
 
 Each map can be driven by day, at sunset or at night. The tarmac turns damp and reflective at night. Clouds drift and shade the ground, plants sway in the wind, and each map has its own light and weather: blowing dust, snowfall and northern lights, or rain.
 
@@ -55,7 +56,7 @@ If the game is slow everywhere, check that hardware acceleration is on in the br
 
 ## Play
 
-Open `index.html` in a browser, and keep `cars.js` in the same folder. There is no build step. You need an internet connection, because three.js and the font load from a CDN.
+Open `index.html` in a browser, and keep `cars.js` and `ghana.js` in the same folder. There is no build step. You need an internet connection, because three.js and the font load from a CDN.
 
 ## Controls
 
@@ -74,6 +75,7 @@ Touch devices get on-screen buttons (one player only). Best times and scores are
 
 - `index.html`: the game.
 - `cars.js`: the packed car models. It is generated, so do not edit it by hand.
+- `ghana.js`: the whole Ghana Road map: its places, roads, buildings, signs and clean-up. `index.html` adds it to the map list. Without this file the game still runs, with the other four maps.
 - `tools/`: the scripts that build `cars.js` from the source model.
 - `tests/`: browser tests. See [tests/README.md](tests/README.md).
 - `CREDITS.md`: credits and licence for the car model (CC BY 4.0).

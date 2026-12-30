@@ -13,5 +13,6 @@ run(async open => {
     });
     await p.context().close(); return r;
   };
-  for (const map of MAPS) { const [a, b] = await Promise.all([read(map, path.join(dir, 'index.html')), read(map, GAME)]); for (const k in a) check(`${map}: ${k} unchanged since ${ref}`, a[k] == b[k]); }
+  const old = await open({}, {gq: 'Fast'}, path.join(dir, 'index.html')), had = await old.evaluate(() => [...new Set(costa.LEVELS.map(l => l.track))]); await old.context().close();
+  for (const map of MAPS) { if (!had.includes(map)) { console.log(`skip ${map}: not in ${ref}`); continue; } const [a, b] = await Promise.all([read(map, path.join(dir, 'index.html')), read(map, GAME)]); for (const k in a) check(`${map}: ${k} unchanged since ${ref}`, a[k] == b[k]); }
 }).finally(() => fs.rmSync(dir, {recursive: true, force: true}));
