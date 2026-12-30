@@ -227,7 +227,11 @@ const grid=(A,x,z)=>{const u=clamp((x-G0)/G,0,GN-1.001),v=clamp((z-G0)/G,0,GN-1.
   return fx+fz<=1?a+fx*(c-a)+fz*(b-a):d+(1-fx)*(b-d)+(1-fz)*(c-d)};
 const land=(x,z)=>grid(H,x,z),roadD=(x,z)=>grid(D,x,z);
 const ramps=[];let rampsOn=false;
-const height=(x,z)=>{let h=land(x,z);if(rampsOn)for(const r of ramps){const dx=x-r.x,dz=z-r.z,f=dx*r.s+dz*r.c,s=-dx*r.c+dz*r.s;if(f>0&&f<15&&abs(s)<4.5)h=max(h,r.y+f/15*4.2)}return h};
+/* Raised roads. A map can lay one road over another with addDeck(points, each {x,z,y,w}). A car stands on the highest surface it can reach from
+   its own height y, so it can drive over a flyover or under it. Without y, height() gives the ground. Maps with no raised roads skip all of this. */
+const deckG=new Map(),movers=[],dkey=(x,z)=>floor(x/10)*4096+floor(z/10),addDeck=l=>{for(let i=0;i<l.length-1;i++){const a=l[i],b=l[i+1],dx=b.x-a.x,dz=b.z-a.z,n=hypot(dx,dz)||1,g={x:a.x,z:a.z,s:dx/n,c:dz/n,l:n,w:a.w/2,y:a.y,d:(b.y-a.y)/n},r=n+g.w+1;for(let u=floor((a.x-r)/10);u<=floor((a.x+r)/10);u++)for(let v=floor((a.z-r)/10);v<=floor((a.z+r)/10);v++){const k=u*4096+v;if(!deckG.has(k))deckG.set(k,[]);deckG.get(k).push(g)}}};
+const deckY=(x,z,y)=>{let h=-1e9;const l=deckG.get(dkey(x,z));if(l)for(const g of l){const dx=x-g.x,dz=z-g.z,f=dx*g.s+dz*g.c;if(f<-.6||f>g.l+.6||abs(dx*g.c-dz*g.s)>g.w)continue;const d=g.y+clamp(f,0,g.l)*g.d;if(d<=y+.9)h=max(h,d)}return h};
+const height=(x,z,y)=>{let h=land(x,z);if(y!=null&&deckG.size)h=max(h,deckY(x,z,y));if(rampsOn)for(const r of ramps){const dx=x-r.x,dz=z-r.z,f=dx*r.s+dz*r.c,s=-dx*r.c+dz*r.s;if(f>0&&f<15&&abs(s)<4.5)h=max(h,r.y+f/15*4.2)}return h};
 
 /* ---------- textures and materials: everything is generated, nothing is downloaded ---------- */
 const C=h=>new T.Color(h);
@@ -351,7 +355,7 @@ const paintLand=()=>{ // land surface
     const e=abs((H[q+1]??h)-h)+abs((H[q+GN]??h)-h);
     c.copy(g1).lerp(g2,clamp(.5+wob(x*2.3,z*2.1)*.5,0,1));if(!TH.canyon&&!TH.snow)c.lerp(rock,ss(62,80,h));c.lerp(sand,1-ss(3.6,5.6,h));c.lerp(wet,1-ss(-.5,1,h));
     if(h>3)c.lerp(dirt,(1-ss(8,TH.apron||14,D[q]))*.8);
-    K.set([c.r,c.g,c.b],q*3);hdA[q*2]=h;hdA[q*2+1]=D[q];depthD[q]=clamp((h+12)*16,0,255);
+    K.set([c.r,c.g,c.b],q*3);hdA[q*2]=h;hdA[q*2+1]=TH.over&&abs(x)<460&&abs(z)<460&&TH.over(x,z,5)?0:D[q]; depthD[q]=clamp((h+12)*16,0,255);
     if(i<GN-1&&j<GN-1)I.push(q,q+GN,q+1,q+1,q+GN,q+GN+1)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('color',new T.BufferAttribute(K,3));g.setIndex(I);g.computeVertexNormals();g.setAttribute('uv',new T.BufferAttribute(new Float32Array(GN*GN*2),2));mesh(g,landMs[TH.canyon?'canyon':TH.snow?'snow':TH.city?'pave':'land']);
   hdT.needsUpdate=depthT.needsUpdate=true;gu.gden.value=TH.grass??(TH.canyon?.16:TH.snow||TH.city?0:1);gu.gmin.value=TH.canyon?5:5.4;gu.gtall.value=TH.canyon?.9:1;grassM.color.set(TH.col.tuft);grass.visible=gu.gden.value>0&&grass.geometry.instanceCount>0};
@@ -474,7 +478,7 @@ for(const r of ramps){const sh=new T.Shape([[0,-1.5],[15,-1.5],[15,4.2],[0,0]].m
   const g=merge([[new T.ExtrudeGeometry(sh,{depth:9,bevelEnabled:false}),'#ffc531'],...[3,7,11].map(f=>[box(1.6,.06,9),'#e8432e',f+.8,(f+.8)*.28+.05,4.5,0,0,Math.atan(.28)])]);g.translate(0,0,-4.5);g.rotateY(-PI/2);
   const m=new T.Mesh(g,flat);m.position.set(r.x,r.y,r.z);m.rotation.y=r.a;m.castShadow=m.receiveShadow=true;rampG.add(m)}
 const solid=(x,z,r)=>{const k=key(x,z);if(!cells.has(k))cells.set(k,[]);cells.get(k).push({x,z,r})};
-const clear=(x,z,m)=>roadD(x,z)>m&&ramps.every(r=>{const dx=x-r.x,dz=z-r.z,f=dx*r.s+dz*r.c,s=-dx*r.c+dz*r.s;return f<-40||f>85||abs(s)>10});
+const clear=(x,z,m)=>roadD(x,z)>m&&ramps.every(r=>{const dx=x-r.x,dz=z-r.z,f=dx*r.s+dz*r.c,s=-dx*r.c+dz*r.s;return f<-40||f>85||abs(s)>10})&&!TH.over?.(x,z);
 // Scenery is split into map squares, so squares that are out of view or too far away are never drawn.
 const inst=(g,m,list,cast=true,far=1e9,low)=>{if(!list.length)return;const sq=new Map();for(const p of list){const k=list.length<12?0:floor((p.x+700)/150)*99+floor((p.z+700)/150);sq.has(k)?sq.get(k).push(p):sq.set(k,[p])}
   for(const l of sq.values()){const o=new T.InstancedMesh(g,m,l.length);let x=0,z=0;l.forEach((p,i)=>{x+=p.x/l.length;z+=p.z/l.length;tmp.position.set(p.x,p.y,p.z);tmp.rotation.set(p.t||0,p.a||0,p.r||0,'YXZ');tmp.scale.setScalar(p.s||1);if(p.sy)tmp.scale.y*=p.sy;tmp.updateMatrix();o.setMatrixAt(i,tmp.matrix);if(p.c)o.setColorAt(i,p.c.isColor?p.c:C(p.c))});
@@ -554,7 +558,7 @@ for(const f of TH.arch){let b0=floor(TN*f);for(let d=-35,c=b0;d<=35;d++)if(abs(a
 /* ---------- coins ---------- */
 while(coins.length<40){const land=land0,steep=(x,z)=>max(abs(land(x+5,z)-land(x-5,z)),abs(land(x,z+5)-land(x,z-5)));const o=coins.length;let x,z;if(o<ramps.length){const r=ramps[o];x=r.x+r.s*27;z=r.z+r.c*27;coins.push({x,z,y:r.y+6.4});continue}if(o==ramps.length){const [px,pz]=TH.peak;coins.push({x:px,z:pz,y:land(px,pz)+1.4});continue}x=(rnd()-.5)*800;z=(rnd()-.5)*800;if(land(x,z)<2.5||land(x,z)>TH.top||hilly&&steep(x,z)>5||coins.some(c=>hypot(c.x-x,c.z-z)<62)&&rnd()<.985)continue;if(!free2(x,z,2.5))continue;coins.push({x,z,y:land(x,z)+1.4})}
 const coinG=merge([[cyl(1.25,1.25,.26,20),'#ffc531',0,0,0,PI/2],[cyl(.85,.85,.36,20),'#ffe58f',0,0,0,PI/2]]);
-coinM=new T.InstancedMesh(coinG,new T.MeshStandardMaterial({vertexColors:true,metalness:.9,roughness:.25,emissive:'#5a3600'}),coins.length);coinM.frustumCulled=false;coinM.castShadow=true;world.add(coinM);{const wild=cy||sn;L.lamps=lamps.filter((p,i)=>{const keep=!wild||i%2==0&&(!cy||i%4==0)||houses.some(h=>hypot(h.x-p.x,h.z-p.z)<45)||hypot(p.x-track[0].x,p.z-track[0].z)<60;if(!keep){const l=cells.get(key(p.x,p.z)),k=l.findIndex(c=>c.x==p.x&&c.z==p.z&&c.r==.3);if(k>=0)l.splice(k,1)}return keep});if(town)for(let i=10;i<TN;i+=11)for(const e of[1,-1]){const p=at(i),sd=((i/11|0)&1?1:-1)*e,x=p.x-p.tz*sd*10.4,z=p.z+p.tx*sd*10.4;if(roadD(x,z)<9.6||!free2(x,z,.5)||!clear(x,z,9)||coins.some(c=>hypot(c.x-x,c.z-z)<4))continue;L.lamps.push({x,y:land(x,z),z,a:atan2(p.tz*sd,-p.tx*sd)});solid(x,z,.3);break}lampPosts(inst,L.lamps)}
+coinM=new T.InstancedMesh(coinG,new T.MeshStandardMaterial({vertexColors:true,metalness:.9,roughness:.25,emissive:'#5a3600'}),coins.length);coinM.frustumCulled=false;coinM.castShadow=true;world.add(coinM);{const wild=cy||sn;L.lamps=lamps.filter((p,i)=>{const keep=!TH.over?.(p.x,p.z,2)&&(!wild||i%2==0&&(!cy||i%4==0)||houses.some(h=>hypot(h.x-p.x,h.z-p.z)<45)||hypot(p.x-track[0].x,p.z-track[0].z)<60);if(!keep){const l=cells.get(key(p.x,p.z)),k=l.findIndex(c=>c.x==p.x&&c.z==p.z&&c.r==.3);if(k>=0)l.splice(k,1)}return keep});if(town)for(let i=10;i<TN;i+=11)for(const e of[1,-1]){const p=at(i),sd=((i/11|0)&1?1:-1)*e,x=p.x-p.tz*sd*10.4,z=p.z+p.tx*sd*10.4;if(roadD(x,z)<9.6||!free2(x,z,.5)||!clear(x,z,9)||coins.some(c=>hypot(c.x-x,c.z-z)<4))continue;L.lamps.push({x,y:land(x,z),z,a:atan2(p.tz*sd,-p.tx*sd)});solid(x,z,.3);break}lampPosts(inst,L.lamps)}
 const kit={solid,clear,free2,inst,steep,far};roadside(kit);places(kit)};
 /* ---------- roadside: rails, signs, plants, shops, bridges and far hills. Uses vr(), so the layout of tracks, ramps and coins never changes ---------- */
 // One picture holds every sign face. sg(name,w,h) makes a panel that shows its part of it.
@@ -596,7 +600,7 @@ const roadside=({solid,clear,free2,inst,steep,far})=>{const rail=(x,z,l,nx,nz)=>
   farHills();
   // Safety rails where the road bends or the ground falls away.
   const OFF=town?9.3:9.5,want=(i,sd)=>{const[x,z,p]=side(i,sd*OFF);if(roadD(x,z)<OFF-.35||!ramps.every(r=>hypot(r.x-x,r.z-z)>30)||hypot(p.x-track[0].x,p.z-track[0].z)<34||coins.some(c=>hypot(c.x-x,c.z-z)<22&&roadD(c.x,c.z)>10))return false;const[a,b]=side(i,sd*20);return p.k*sd>.006||land(a,b)<p.y-(town?9:3.2)},runs=[];
-  for(const sd of[-1,1]){let a=-1;const w=[...Array(TN).keys()].map(i=>[-2,-1,0,1,2].some(d=>want((i+d+TN)%TN,sd))&&(([x,z])=>roadD(x,z)>=OFF-.35&&ramps.every(r=>hypot(r.x-x,r.z-z)>24))(side(i,sd*OFF)));for(let i=0;i<=TN;i++){if(i<TN&&w[i]){if(a<0)a=i}else if(a>=0){if(i-a>5)runs.push({a,b:i-1,sd});a=-1}}}
+  for(const sd of[-1,1]){let a=-1;const w=[...Array(TN).keys()].map(i=>[-2,-1,0,1,2].some(d=>want((i+d+TN)%TN,sd))&&(([x,z])=>roadD(x,z)>=OFF-.35&&!TH.over?.(x,z,2)&&ramps.every(r=>hypot(r.x-x,r.z-z)>24))(side(i,sd*OFF)));for(let i=0;i<=TN;i++){if(i<TN&&w[i]){if(a<0)a=i}else if(a>=0){if(i-a>5)runs.push({a,b:i-1,sd});a=-1}}}
   const posts=[],refl=[];for(const{a,b,sd}of runs)for(let i=a;i<=b;i++){const[x,z,p]=side(i,sd*OFF),y=land(x,z),q=side(i+1,sd*OFF);rail(x,z,(x-q[0])**2+(z-q[1])**2,p.tz*sd,-p.tx*sd);posts.push({x,y,z,a:p.h+(sd>0?0:PI)});if(i%3==0)refl.push({x,y,z,a:p.h+(sd>0?0:PI)})}
   if(town){const r=C('#a8241b'),w=C('#d6d2c6'),g=C('#8f8d86');strips(runs,[[-.3,0],[-.3,.16],[-.1,.42],[-.07,.95],[.07,.95],[.1,.42],[.3,.16],[.3,0]],(i,k)=>k>1&&k<4&&(i>>1)%2?r:k>1&&k<4?w:g,blockM,OFF)}
   else{const g=C('#a9afb2');strips(runs,[[.02,.44],[-.04,.5],[-.04,.56],[.03,.62],[.03,.66],[-.04,.72],[-.04,.8],[.02,.86]],()=>g,railM,OFF);inst(merge([[box(.12,.95,.16),'#6d7478',-.12,.42,0]]),flat,posts,true,260)}
@@ -860,7 +864,7 @@ let vseed0;
 const loadWorld=name=>{TH.dispose?.();vseed0??=vseed;vseed=vseed0; // the same map always gets the same scenery
   if(world){scene.remove(world);world.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();if(o.isInstancedMesh)o.dispose()})}
   wheel=null;
-  TH=TRACKS[name];seed=TH.seed??7;world=new T.Group();scene.add(world);ramps.length=coins.length=houses.length=0;cells.clear();rampsOn=false;
+  TH=TRACKS[name];seed=TH.seed??7;world=new T.Group();scene.add(world);ramps.length=coins.length=houses.length=movers.length=0;cells.clear();deckG.clear();rampsOn=false;
   track=sampleRoad(TH.pts,true);spur=sampleRoad(TH.spur,false);TN=track.length;
   shape();for(let i=0;i<GN*GN;i++)rnd();roadMesh(spur,false,.1,false);roadMesh(track,true,.17,true);roadLook();dress();paintLand();sea.visible=!TH.canyon&&!TH.inland;bakeGlow();drawMap()};
 
@@ -924,7 +928,7 @@ const makeCar=(type,paint,cop)=>{const o=new T.Group(),body=new T.Group(),q=M3[t
   const lod=n=>{if(n==o.lod)return;o.lod=n;for(const e of nearP)e.visible=!n;farP[0].material=n?pm:shadeM;farP[1].material=n?tm:shadeM;for(const e of hubs)e.geometry=cg(type,n,'wheel')};lod(0);
   const pool=add(poolG,poolM,o);pool.visible=false;pool.receiveShadow=false;pool.renderOrder=2;scene.add(o);return{o,body,wh,pool,lod,brake:tm.brake,sw,sax:new T.Vector3(...q.sax),fl,r:q.r,H:q.top,own:[pm,tm,sh.geometry,...fl.map(m=>m.geometry)],b:{y:0,vy:0,p:0,vp:0,r:0,vr:0,ax:0,al:0,v:0,h:0,air:false,s:0}}};
 const newCar=(type,paint,name,cop)=>({name,type,s:CARS[type],m:makeCar(type,paint,cop),x:0,z:0,y:0,h:0,vx:0,vz:0,vy:0,st:0,ground:true,air:0,nitro:1,i:0,prog:0,lap:0,spin:0,k:1,lane:0,vf:0,vr:0,fin:0,up:new T.Vector3(0,1,0)});
-const place=(c,i,o=0)=>{const p=at(i);c.x=p.x-p.tz*o;c.z=p.z+p.tx*o;c.h=p.h;c.y=height(c.x,c.z);c.vx=c.vz=c.vy=c.st=c.vf=c.vr=c.w=c.dr=c.ds=c.ws=c.nb=c.slip=c.th=c.bp=0;c.gear=c.load=1;c.gv=null;c.i=((i%TN)+TN)%TN;c.ground=true;c.air=0;c.wet=0};
+const place=(c,i,o=0)=>{const p=at(i);c.x=p.x-p.tz*o;c.z=p.z+p.tx*o;c.h=p.h;c.y=height(c.x,c.z);c.dk=false;c.vx=c.vz=c.vy=c.st=c.vf=c.vr=c.w=c.dr=c.ds=c.ws=c.nb=c.slip=c.th=c.bp=0;c.gear=c.load=1;c.gv=null;c.i=((i%TN)+TN)%TN;c.ground=true;c.air=0;c.wet=0};
 const locate=c=>{let b=1e9,k=0;for(let d=-14;d<=14;d++){const p=at(c.i+d),q=(p.x-c.x)**2+(p.z-c.z)**2;if(q<b){b=q;k=d}}c.i=(c.i+k+TN)%TN;c.prog+=k;c.off=sqrt(b)};
 
 /* ---------- physics ---------- */
@@ -944,7 +948,7 @@ const engine=(c,F,v,top,thr,dt)=>{const n=F.gears,u=clamp(v/top,0,1.25),G=[...Ar
 const step=(c,inp,dt)=>{
   const S=c.s,F=FEEL[c.type],ai=c.hu==null,fx=sin(c.h),fz=cos(c.h);let vf=c.vx*fx+c.vz*fz,vr=-c.vx*fz+c.vz*fx;
   const sp=hypot(c.vx,c.vz),back=c.st*inp.steer<=0||abs(inp.steer)<abs(c.st),sr=dt*(ai?6:lerp(7.5,4,min(1,sp/55))*(back?1.5:1));c.st+=clamp(inp.steer-c.st,-sr,sr);
-  const road=roadD(c.x,c.z)<8.4||height(c.x,c.z)>land(c.x,c.z)+.05,boost=inp.nitro&&c.nitro>0&&inp.thr>0;c.boost=boost;c.road=road;c.brk=inp.brk>0&&vf>.5;
+  const road=roadD(c.x,c.z)<8.4||c.dk||height(c.x,c.z,c.y)>land(c.x,c.z)+.05,boost=inp.nitro&&c.nitro>0&&inp.thr>0;c.boost=boost;c.road=road;c.brk=inp.brk>0&&vf>.5;
   // Nitro builds and fades instead of switching. It refills after a short rest, and faster in a drift.
   c.nb=clamp((c.nb||0)+(boost?dt*5.5:-dt*2.6),0,1);if(boost){c.nitro=max(0,c.nitro-dt/2.6);c.rest=.5}else{c.rest=max(0,(c.rest||0)-dt);c.nitro=min(1,c.nitro+dt*(c.rest?0:.038)+dt*(c.drift?.2:0))}
   c.sg=lerp(c.sg??1,gripAt(c,road),1-exp(-9*dt));c.th=(c.th||0)+clamp(inp.thr-(c.th||0),-dt*14,dt*F.lag);c.bp=(c.bp||0)+clamp((inp.brk?1:0)-(c.bp||0),-dt*12,dt*9);c.ws=c.ws||0;c.dr=c.dr||0;
@@ -957,7 +961,7 @@ const step=(c,inp,dt)=>{
     if(c.bp>.02&&inp.brk){if(vf>.5)vf=max(0,vf-F.brake*c.bp*min(1,.25+.75*c.sg/.95)*dt);else if(vf>-12)vf-=11*dt}
     if(!inp.thr&&!inp.brk)vf*=exp(-(.28+.004*abs(vf)+(road?0:.25))*dt);
     if(inp.hand)vf-=Math.sign(vf)*min(abs(vf),7*dt);
-    const sl=(height(c.x+fx*2,c.z+fz*2)-height(c.x-fx*2,c.z-fz*2))/4;vf-=clamp(sl,-.7,.7)*12*dt;
+    const sl=(height(c.x+fx*2,c.z+fz*2,c.y)-height(c.x-fx*2,c.z-fz*2,c.y))/4;vf-=clamp(sl,-.7,.7)*12*dt;
     // Grip: the front tyres turn the car until they run out of hold, the rear tyres stop it sliding until they run out too.
     const v=abs(vf),nose=1+.07*c.bp-.05*c.th*min(1,ax/12),want=min(v/8,1)*2.15*F.yaw/(1+v/38)*(inp.hand?1.35:1),lim=mu*nose/max(v,4),rT=-Math.sign(c.st)*min(abs(c.st)*want,lim)*Math.sign(vf||1);
     c.w=lerp(c.w||0,rT,1-exp(-F.turn*(1.25-.45*min(1,v/55))*dt));
@@ -973,16 +977,18 @@ const step=(c,inp,dt)=>{
       vx=lerp(vx,sin(dir)*s3,q);vz=lerp(vz,cos(dir)*s3,q);w=lerp(w,turn+(-d*A-a)*4.6,q);c.w=lerp(c.w,w,q)}
     c.h+=w*dt;c.vx=vx;c.vz=vz;
   }else{c.w=(c.w||0)*exp(-1.2*dt);c.h+=(c.w*.35-c.st*.25)*dt;c.ds=0;c.dr=max(0,c.dr-dt*2);c.ws=lerp(c.ws,inp.thr?1:0,.1)}
-  const nx=c.x+c.vx*dt,nz=c.z+c.vz*dt,g0=height(c.x,c.z),g=height(nx,nz);
+  const nx=c.x+c.vx*dt,nz=c.z+c.vz*dt,g0=height(c.x,c.z,c.y),g=height(nx,nz,c.y);
   if(g>c.y+1.1&&g-g0>1.1){const v=hypot(c.vx,c.vz);if(v>1.5)ev.hit(c,min(8,v));c.vx*=-.3;c.vz*=-.3;
     // Stopped against a wall: turn the nose towards the open side, so the car can pull away.
-    if(v<7&&inp.thr){const o=k=>{let n=0;for(const e of[.6,1.1,1.6])if(height(c.x+sin(c.h+k*e)*4,c.z+cos(c.h+k*e)*4)<c.y+1.1)n+=1;return n};c.h+=(o(1)>=o(-1)?1:-1)*.04}}else{c.x=nx;c.z=nz}
-  const gh=height(c.x,c.z),gv=(gh-g0)/dt,was=c.ground;
+    if(v<7&&inp.thr){const o=k=>{let n=0;for(const e of[.6,1.1,1.6])if(height(c.x+sin(c.h+k*e)*4,c.z+cos(c.h+k*e)*4,c.y)<c.y+1.1)n+=1;return n};c.h+=(o(1)>=o(-1)?1:-1)*.04}}else{c.x=nx;c.z=nz}
+  const gh=height(c.x,c.z,c.y);c.dk=deckG.size>0&&deckY(c.x,c.z,c.y)>-1e8;const bh=c.dk?land(c.x,c.z):gh,gv=(gh-g0)/dt,was=c.ground;
   // Weight on the tyres: light over a crest, heavy in a dip, and briefly unsettled after a landing. This scales the grip.
   c.load=lerp(c.load??1,was?clamp(1+(gv-(c.gv??gv))/dt/70,.84,1.14):.75,1-exp(-(was?14:20)*dt));c.gv=was?gv:null;
   c.vy-=23*dt;c.y+=c.vy*dt;
   if(c.y<=gh||(c.ground&&c.y-gh<.3&&gv>-9&&c.vy<4)){if(!c.ground)ev.land(c,c.air,c.vy);c.y=gh;c.vy=clamp(gv,-14,15);c.ground=true;c.air=0}else{c.ground=false;c.air+=dt}
-  for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const l=cells.get(key(c.x+a*20,c.z+b*20));if(l)for(const s of l){const dx=c.x-s.x,dz=c.z-s.z;if(s.nx!=null){const u=dx*s.nx+dz*s.nz,a=abs(dx*s.nz-dz*s.nx);if(a<s.l&&u<1.25&&u>-1.1&&c.y<gh+1.1){const q=u<0?.3:1.25-u;c.x+=q*s.nx;c.z+=q*s.nz;const vn=c.vx*s.nx+c.vz*s.nz;if(vn<0){c.vx-=1.25*vn*s.nx;c.vz-=1.25*vn*s.nz;const f=1-min(.25,-vn*.012);c.vx*=f;c.vz*=f;const t=abs(c.vx*s.nz-c.vz*s.nx);if(t<4&&fx*s.nx+fz*s.nz<-.3)c.h+=(fz*s.nx-fx*s.nz>0?1:-1)*.02;if(t>4){const w=wrap(atan2(c.vx,c.vz)-c.h);if(abs(w)<1.2)c.h+=w*.12}ev.hit(c,-vn)}}continue}const d=hypot(dx,dz),m=s.r+1.25;if(d<m&&d>.001&&c.y<gh+5){const ux=dx/d,uz=dz/d,vn=c.vx*ux+c.vz*uz;c.x=s.x+ux*m;c.z=s.z+uz*m;if(vn<0){c.vx-=1.35*vn*ux;c.vz-=1.35*vn*uz;c.vx*=.9;c.vz*=.9;ev.hit(c,-vn);if(abs(c.vf)<7&&fx*ux+fz*uz<-.3)c.h+=(fz*ux-fx*uz>0?1:-1)*.025}}}}
+  // Traffic on raised roads is part of the scenery, but it is still solid.
+  for(const m of movers){const dx=c.x-m.x,dz=c.z-m.z,d=hypot(dx,dz);if(d<2.7&&d>.01&&abs(c.y-m.y)<2){const ux=dx/d,uz=dz/d,v=(c.vx-m.vx)*ux+(c.vz-m.vz)*uz;c.x=m.x+ux*2.7;c.z=m.z+uz*2.7;if(v<0){c.vx-=1.3*v*ux;c.vz-=1.3*v*uz;ev.hit(c,-v)}}}
+  for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const l=cells.get(key(c.x+a*20,c.z+b*20));if(l)for(const s of l){if(s.under&&c.dk||s.y!=null&&(c.y>s.y+3||c.y<s.y-1.2))continue;const dx=c.x-s.x,dz=c.z-s.z;if(s.nx!=null){const u=dx*s.nx+dz*s.nz,a=abs(dx*s.nz-dz*s.nx);if(a<s.l&&u<1.25&&u>-1.1&&c.y<(s.y==null?bh+1.1:s.y+3)){const q=u<0?.3:1.25-u;c.x+=q*s.nx;c.z+=q*s.nz;const vn=c.vx*s.nx+c.vz*s.nz;if(vn<0){c.vx-=1.25*vn*s.nx;c.vz-=1.25*vn*s.nz;const f=1-min(.25,-vn*.012);c.vx*=f;c.vz*=f;const t=abs(c.vx*s.nz-c.vz*s.nx);if(t<4&&fx*s.nx+fz*s.nz<-.3)c.h+=(fz*s.nx-fx*s.nz>0?1:-1)*.02;if(t>4){const w=wrap(atan2(c.vx,c.vz)-c.h);if(abs(w)<1.2)c.h+=w*.12}ev.hit(c,-vn)}}continue}const d=hypot(dx,dz),m=s.r+1.25;if(d<m&&d>.001&&c.y<bh+5){const ux=dx/d,uz=dz/d,vn=c.vx*ux+c.vz*uz;c.x=s.x+ux*m;c.z=s.z+uz*m;if(vn<0){c.vx-=1.35*vn*ux;c.vz-=1.35*vn*uz;c.vx*=.9;c.vz*=.9;ev.hit(c,-vn);if(abs(c.vf)<7&&fx*ux+fz*uz<-.3)c.h+=(fz*ux-fx*uz>0?1:-1)*.025}}}}
   c.vf=c.vx*sin(c.h)+c.vz*cos(c.h);c.vr=-c.vx*cos(c.h)+c.vz*sin(c.h);c.drift=c.ground&&abs(c.vr)>4.5&&c.vf>9;c.spin+=c.vf*dt/c.m.r;c.spinR=(c.spinR||0)+(inp.hand&&c.ground?0:c.vf+c.ws*16)*dt/c.m.r;c.slip=c.ground?max(clamp((abs(c.vr)-3.2)/7,0,1),c.ws*(road?.8:1),inp.hand&&c.vf>6?.7:0):0;c.wet=c.y<-.9||(TH.canyon||TH.inland)&&hypot(c.x,c.z)>edgeAt(atan2(c.z,c.x))+12?(c.wet||0)+dt:0;
   if(c.y<-.2){c.vx*=exp(-2.5*dt);c.vz*=exp(-2.5*dt)}
 };
@@ -998,7 +1004,7 @@ const drive=(c,cruise)=>{ // rival brain: aim ahead along the road, brake for wh
 /* ---------- effects ---------- */
 const SM=360,skP=new Float32Array(SM*18),skG=new T.BufferGeometry();skG.setAttribute('position',new T.BufferAttribute(skP,3));const skM=new T.Mesh(skG,new T.MeshBasicMaterial({color:'#15191b',transparent:true,opacity:.42,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-10}));skM.frustumCulled=false;scene.add(skM);let skI=0;
 const skid=(c)=>{c.sl0=c.ground&&c.slip>.3;const f=[sin(c.h),cos(c.h)],r=[-f[1],f[0]],now=[-1,1].map(s=>[c.x+r[0]*s*.82-f[0]*1.3,c.z+r[1]*s*.82-f[1]*1.3]);
-  if(c.sl0&&c.road&&c.sk)for(let k=0;k<2;k++){const a=c.sk[k],b=now[k],l=hypot(b[0]-a[0],b[1]-a[1]);if(l<.05||l>4)continue;const px=-(b[1]-a[1])/l*.14,pz=(b[0]-a[0])/l*.14,Q=[[a[0]-px,a[1]-pz],[a[0]+px,a[1]+pz],[b[0]-px,b[1]-pz],[a[0]+px,a[1]+pz],[b[0]+px,b[1]+pz],[b[0]-px,b[1]-pz]];Q.reverse().forEach((q,n)=>skP.set([q[0],height(q[0],q[1])+.24,q[1]],skI*18+n*3));skI=(skI+1)%SM;skG.attributes.position.needsUpdate=true}
+  if(c.sl0&&c.road&&c.sk)for(let k=0;k<2;k++){const a=c.sk[k],b=now[k],l=hypot(b[0]-a[0],b[1]-a[1]);if(l<.05||l>4)continue;const px=-(b[1]-a[1])/l*.14,pz=(b[0]-a[0])/l*.14,Q=[[a[0]-px,a[1]-pz],[a[0]+px,a[1]+pz],[b[0]-px,b[1]-pz],[a[0]+px,a[1]+pz],[b[0]+px,b[1]+pz],[b[0]-px,b[1]-pz]];Q.reverse().forEach((q,n)=>skP.set([q[0],height(q[0],q[1],c.y)+(c.dk?.06:.24),q[1]],skI*18+n*3));skI=(skI+1)%SM;skG.attributes.position.needsUpdate=true}
   c.sk=c.sl0?now:null};
 const PN=90,puffs=[...Array(PN)].map(()=>({l:0})),puffT=new T.CanvasTexture(paint2d(64,64,x=>{for(let i=0;i<26;i++){const a=rnd()*6.3,r=rnd()*15,g=x.createRadialGradient(32+cos(a)*r,32+sin(a)*r,0,32+cos(a)*r,32+sin(a)*r,16);g.addColorStop(0,'#ffffff28');g.addColorStop(1,'#ffffff00');x.fillStyle=g;x.fillRect(0,0,64,64)}})),puffM=new T.InstancedMesh(new T.PlaneGeometry(1.5,1.5),(()=>{const m=new T.MeshBasicMaterial({map:puffT,transparent:true,opacity:.55,depthWrite:false});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>','vec4 mvPosition=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);mvPosition.xy+=position.xy*length(instanceMatrix[0].xyz);gl_Position=projectionMatrix*mvPosition;')};return m})(),PN);puffM.frustumCulled=false;scene.add(puffM);let pi=0;
 const puff=(x,y,z,col,s=1,up=1.2)=>{Object.assign(puffs[pi],{x,y,z,l:1,s,up,vx:(rnd()-.5)*2,vz:(rnd()-.5)*2});puffM.setColorAt(pi,C(col));if(puffM.instanceColor)puffM.instanceColor.needsUpdate=true;pi=(pi+1)%PN};
@@ -1070,9 +1076,9 @@ const engines=on=>{if(!au)return;const t=au.x.currentTime,s=(p,val)=>p.setTarget
 /* ---------- game state ---------- */
 const ADV='Adventure',MODES=['Race','Free drive','Police chase'],GAMES=[ADV,...MODES],TRAFFIC={Easy:2,Medium:5,Hard:8},HEAT={Easy:.8,Medium:.95,Hard:1.12},GRAB={Easy:3,Medium:2.2,Hard:1.5};
 /* Maps in their own files register here. They get the engine's shared tools and return an entry like those in TRACKS. */
-if(window.GHANA_ROAD)TRACKS['Ghana Road']=window.GHANA_ROAD({T,C,vr,lerp,ss,clamp,wob,at,near,land,roadD,coins,ramps,cells,tmp,calm,spins,geo,merge,box,cyl,ico,mesh,std,moving,strips,wires,plumes,birds,lumpy,fronds,paint2d,autoG,
+if(window.GHANA_ROAD)TRACKS['Ghana Road']=window.GHANA_ROAD({T,C,vr,lerp,ss,clamp,wob,at,near,land,roadD,coins,ramps,cells,tmp,calm,spins,geo,merge,box,cyl,ico,mesh,std,moving,strips,wires,plumes,birds,addDeck,movers,addSolid(o){const k=key(o.x,o.z);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(o)},lumpy,fronds,paint2d,autoG,
  flat,wallM,tileM,blockM,barkM,sailM,winM,lampM,haloM,bulbM,bulb2M,beaconM,leafM,palmM,leaf2M,carM2,sideM,towerMs,AUTO,treeTrunk,treeTop,treeLow,palmTrunk,palmTop,palmLow,royalTrunk,royalTop,bananaG,
- get track(){return track},get TN(){return TN},get L(){return L},get world(){return world}});
+ get track(){return track},get TN(){return TN},get L(){return L},get world(){return world},get cars(){return cars}});
 const opt=Object.assign({mode:'Race',car:'Comet',paint:PAINT[0],laps:'3',diff:'Medium',tod:'Day',track:'Palm Coast',players:'One player',car2:'Mako',paint2:PAINT[1],heat:'Medium',traffic:'Medium',lvl:0,gq:'Auto'},store.get('opt',{}));for(const[k,d]of[['paint',0],['paint2',1]])if(!PAINT.includes(opt[k]))opt[k]=PAINT[max(0,['#e8432e','#1387c9','#ffc531','#f7f5ee','#23323a','#ef7fa4'].indexOf(opt[k]))]??PAINT[d];if(!TRACKS[opt.track])opt.track='Palm Coast';if(!GAMES.includes(opt.mode))opt.mode='Race';
 /* Adventure: each level fixes a city, a time and a goal. s holds the limits in seconds for one, two and three stars; races score on position. */
 const LEVELS=[
@@ -1170,13 +1176,16 @@ const copDrive=c=>{
   if(d>42&&me.off<14&&c.off<16){const di=((me.i-c.i+TN*1.5)%TN)-TN/2,s=di<0?-1:1,p=at(c.i+s*(3+floor(v*.13))),ln=(cops.indexOf(c)%3-1)*2.6;x=p.x-p.tz*ln;z=p.z+p.tx*ln;
     for(let k=0;k<24;k+=2){const kk=abs(at(c.i+s*k).k)+.0008,vc=19*(-1+sqrt(1+4*1.8/(38*kk)));vm=min(vm,sqrt(vc*vc+2*20*k*3*.7))}}
   else{const l=min(1,d/45)*.8;x=me.x+me.vx*l;z=me.z+me.vz*l;if(d<14)vm=abs(me.vf)+7;if(d<6.5&&abs(me.vf)<6)vm=-3}
+  // On a flyover the police follow your trail up the slip road, not a straight line from below.
+  if(trail.length&&(me.dk||c.dk)){let b=20,k=-1;trail.forEach((q,i)=>{const e=hypot(q.x-c.x,q.z-c.z);if(e<b&&abs(q.y-c.y)<2.5){b=e;k=i}});if(k>=0&&k<trail.length-4){const q=trail[min(k+3+floor(v*.12),trail.length-1)];x=q.x;z=q.z;vm=min(d<14?abs(me.vf)+7:99,30)}}
   const df=wrap(atan2(x-c.x,z-c.z)-c.h);if(abs(df)>.8)vm=min(vm,15);let st=-df*2.6;
-  const fx=sin(c.h),fz=cos(c.h),ax=c.x+fx*11,az=c.z+fz*11;for(const s of cells.get(key(ax,az))||[]){const sx=s.x-c.x,sz=s.z-c.z,f=sx*fx+sz*fz,o=-sx*fz+sz*fx;if(f>0&&f<20&&abs(o)<s.r+1.9)st+=o>0?-1.3:1.3}
+  const fx=sin(c.h),fz=cos(c.h),ax=c.x+fx*11,az=c.z+fz*11;for(const s of cells.get(key(ax,az))||[]){const sx=s.x-c.x,sz=s.z-c.z,f=sx*fx+sz*fz,o=-sx*fz+sz*fx;if(f>0&&f<20&&abs(o)<s.r+1.9&&!(c.dk&&(s.under||s.y!=null)))st+=o>0?-1.3:1.3}
   c.stuck=(v<2.5&&d>11)||d>190?c.stuck+1:0;if(c.stuck>95||c.wet>.6)callCop(c,-26);
   return{steer:clamp(st,-1,1),thr:v<vm?1:0,brk:v>vm+2?1:0,hand:false,nitro:false}};
-const chaseTick=dt=>{t+=dt;if(cops.length&&t%.2<dt)me.i=near(track,me.x,me.z)[1];
+let trail=[];
+const chaseTick=dt=>{t+=dt;if(t<=dt*1.5)trail=[];if(deckG.size){const q=trail.at(-1);if(!q||hypot(q.x-me.x,q.z-me.z)>4){trail.push({x:me.x,z:me.z,y:me.y});if(trail.length>150)trail.shift()}}if(cops.length&&t%.2<dt)me.i=near(track,me.x,me.z)[1];
   const g=goals[stage];if((g.x-me.x)**2+(g.z-me.z)**2<30&&abs(me.y-g.y)<5){stage++;tone(784,.12);tone(1175,.3,.25,'triangle',.1);if(stage>packs){endChase(true);return}setBeam();me.nitro=1;if(cops.length<6)addCop(-28);say(stage<packs?`Package ${stage} of ${packs}. More police!`:'Now reach the hideout!',2.4)}
-  const close=cops.some(c=>hypot(c.x-me.x,c.z-me.z)<9);bust=clamp(bust+(close&&abs(me.vf)<6&&t>3?dt/(GRAB[cf.heat]||2.2):-dt/2.5),0,1);if(bust>.3&&me.msgT<.2)say('Get moving!',.3);if(bust>=1)endChase(false)};
+  const close=cops.some(c=>hypot(c.x-me.x,c.z-me.z)<9&&(c.dk==me.dk||abs(c.y-me.y)<3));bust=clamp(bust+(close&&abs(me.vf)<6&&t>3?dt/(GRAB[cf.heat]||2.2):-dt/2.5),0,1);if(bust>.3&&me.msgT<.2)say('Get moving!',.3);if(bust>=1)endChase(false)};
 
 const advTick=dt=>{t+=dt;if(cf.goal=='dash'){const g=goals[stage];if((g.x-me.x)**2+(g.z-me.z)**2<200){stage++;tone(784,.1);tone(1175,.25,.25,'triangle',.08);if(stage<=packs){setBeam();me.nitro=min(1,me.nitro+.34);say(`Checkpoint ${stage} of ${cf.need}`,1.2)}}}
   const v=cf.goal=='dash'?stage:cf.goal=='coins'?got:score;if(v>=cf.need)advEnd(timeStars(),`You did it in ${fmt(t)}.`,'');else if(t>cf.s[0])advEnd(0,'',`Out of time. You reached ${v.toLocaleString()} of ${cf.need.toLocaleString()}.`);
@@ -1212,17 +1221,17 @@ const tick=dt=>{
 
 /* ---------- drawing ---------- */
 const q1=new T.Quaternion(),q2=new T.Quaternion(),Y=new T.Vector3(0,1,0),V=new T.Vector3();let W=1,Hh=1,views=[];
-const pose=(c,dt)=>{const e=1.4,m=c.m;if(c.ground)V.set((height(c.x-e,c.z)-height(c.x+e,c.z)),2*e,(height(c.x,c.z-e)-height(c.x,c.z+e))).normalize();else V.set(-sin(c.h)*c.vy*.012,1,-cos(c.h)*c.vy*.012).normalize();
-  c.up.lerp(V,1-exp(-(c.ground?14:3)*dt)).normalize();q1.setFromUnitVectors(Y,c.up);q2.setFromAxisAngle(Y,c.h);m.o.quaternion.copy(q1).multiply(q2);m.o.position.set(c.x,c.y+.17*(1-ss(7.6,9.4,roadD(c.x,c.z))),c.z);
+const pose=(c,dt)=>{const e=1.4,m=c.m;if(c.ground)V.set((height(c.x-e,c.z,c.y)-height(c.x+e,c.z,c.y)),2*e,(height(c.x,c.z-e,c.y)-height(c.x,c.z+e,c.y))).normalize();else V.set(-sin(c.h)*c.vy*.012,1,-cos(c.h)*c.vy*.012).normalize();
+  c.up.lerp(V,1-exp(-(c.ground?14:3)*dt)).normalize();q1.setFromUnitVectors(Y,c.up);q2.setFromAxisAngle(Y,c.h);m.o.quaternion.copy(q1).multiply(q2);m.o.position.set(c.x,c.y+(c.dk?.02:.17*(1-ss(7.6,9.4,roadD(c.x,c.z)))),c.z);
   // Body on springs: it dives under braking, squats under power, leans in corners and settles after a jump.
   const b=m.b,vf=c.vx*sin(c.h)+c.vz*cos(c.h),snap=dt>0&&abs(vf-b.v)/dt>90;if(dt>0){const e=1-exp(-10*dt),al=wrap(c.h-b.h)/dt*vf;b.ax=lerp(b.ax,snap?0:clamp((vf-b.v)/dt,-34,24),e);b.al=lerp(b.al,snap?0:clamp(al,-30,30),e);b.v=vf;b.h=c.h}
   if(b.air&&c.ground)b.vy-=min(1.5,.35+b.s*.09);b.air=!c.ground;b.s=max(0,-c.vy);const soft=c.type==2?1.5:c.type==1?.7:1,tp=c.ground?clamp(-b.ax*.0017,-.034,.05)*soft:.02,tr=c.ground?clamp(b.al*.0026,-.062,.062)*soft:0,ty=(c.ground?-.006*min(1,abs(vf)/50):.05)+(c.ground&&!calm?sin(c.x*1.7+c.z*1.3)*(c.road?.0025:.012)*min(1,abs(vf)/15):0);
   for(let k=0,n=max(1,Math.ceil(dt*120)),h=dt/n;k<n;k++){b.vy+=((ty-b.y)*170-b.vy*13)*h;b.y+=b.vy*h;b.vp+=((tp-b.p)*120-b.vp*13)*h;b.p+=b.vp*h;b.vr+=((tr-b.r)*110-b.vr*13)*h;b.r+=b.vr*h}
   b.y=clamp(b.y,-.075,.09);m.body.position.y=b.y;m.body.rotation.set(b.p,0,b.r);
   // Each wheel follows the ground under it.
-  m.o.updateMatrix();const k=1-exp(-22*dt);m.wh.forEach((w,i)=>{V.set(w.x,0,w.z).applyMatrix4(m.o.matrix);const g=c.ground?clamp((surf(V.x,V.z)-V.y)*.9,-.09,.1):-.07;w.y=lerp(w.y,g,k);w.h.position.y=m.r+w.y;if(i<2)w.h.rotation.y=-c.st*.45*(1-.35*min(1,abs(vf)/50));w.w.rotation.x=(i<2?c.spin:c.spinR||0)*w.s});
+  m.o.updateMatrix();const k=1-exp(-22*dt);m.wh.forEach((w,i)=>{V.set(w.x,0,w.z).applyMatrix4(m.o.matrix);const g=c.ground?clamp((surf(V.x,V.z,c)-V.y)*.9,-.09,.1):-.07;w.y=lerp(w.y,g,k);w.h.position.y=m.r+w.y;if(i<2)w.h.rotation.y=-c.st*.45*(1-.35*min(1,abs(vf)/50));w.w.rotation.x=(i<2?c.spin:c.spinR||0)*w.s});
   m.sw.quaternion.setFromAxisAngle(m.sax,c.st*1.9);m.brake.value=c.brk?1:0;m.fl.forEach((f,i)=>{const n=c.nb||0,pop=c.cut>0&&c.th>.5&&n<.05&&c.type==1;f.visible=n>.05||pop;const e=pop?.35:n*(.75+vr()*.5);f.scale.set(.7+.5*e+vr()*.15,.7+.5*e+vr()*.15,.15+e);f.position.z=f.z0-.45*(.15+e)})};
-const surf=(x,z)=>height(x,z)+.17*(1-ss(8,8.6,roadD(x,z)));
+const surf=(x,z,c)=>c.dk?height(x,z,c.y)+.02:height(x,z)+.17*(1-ss(8,8.6,roadD(x,z)));
 const size=()=>{W=innerWidth;Hh=innerHeight;pr=min(devicePixelRatio||1,sqrt(TIERS[tier].px/(W*Hh)))*shrink;R.setPixelRatio(pr);R.setSize(W,Hh,false);post?.size(floor(W*pr),floor(Hh*pr));const duo=state!='menu'&&humans.length>1,side=W>Hh*1.2;
   views=!duo?[[0,0,W,Hh]]:side?[[0,0,W/2,Hh],[W/2,0,W/2,Hh]]:[[0,0,W,Hh/2],[0,Hh/2,W,Hh/2]];document.body.classList.toggle('side',side);
   views.forEach((v,i)=>{const s=$('pv'+i).style;s.left=v[0]+'px';s.top=v[1]+'px';s.width=v[2]+'px';s.height=v[3]+'px'});
@@ -1230,7 +1239,7 @@ const size=()=>{W=innerWidth;Hh=innerHeight;pr=min(devicePixelRatio||1,sqrt(TIER
 /* ---------- cameras ---------- all movement is worked out from dt, so it looks the same at any frame rate */
 const CAMS=[{n:'Chase camera',D:6.9,h:2.55,look:1.15,fov:60,bank:1},{n:'Far camera',D:11.5,h:4.5,look:1.3,fov:58,bank:.6},{n:'Close camera',D:4.9,h:1.62,look:1,fov:66,bank:1.5},{n:'Hood camera',eye:[[0,1.06,1.18],[0,.98,1.2],[0,1.5,1.12]],fov:70},{n:'Cockpit camera',eye:[[0,1.0,.36],[0,.93,.36],[0,1.24,.36]],fov:70}];
 const QF=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),PI),damp=(a,b,k,dt)=>lerp(a,b,1-exp(-k*dt));
-const walled=(x,z)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const q of cells.get(key(x+a*20,z+b*20))||[])if(q.r>2.4&&hypot(q.x-x,q.z-z)<q.r+.5)return true;return false};
+const walled=(x,z,c)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const q of cells.get(key(x+a*20,z+b*20))||[])if(q.r>2.4&&!(q.under&&c.dk)&&hypot(q.x-x,q.z-z)<q.r+.5)return true;return false};
 const view=(c,dt,w,h)=>{let fov=62;const fx=sin(c.h),fz=cos(c.h),{cp,cl}=c,b=c.m.b,v=max(0,c.vf),snap=c.snap||c.ca==null,mode=CAMS[camMode],nb=c.nb||0,still=calm||paused;let near=.3,up=0;
   if(state=='menu'){const duo=humans.length>1,a=c.h+(duo?.15:.7)+(calm?0:sin(clock*.25)*(duo?.3:.55)),r=(W>640?7.6:11.4)+(duo?3:0),ox=duo?-fz*1.6:0,oz=duo?fx*1.6:0;cam.position.set(c.x+ox+sin(a)*r,c.y+1.75,c.z+oz+cos(a)*r);cam.lookAt(c.x+ox,c.y+.8,c.z+oz);c.fov=fov=42;c.snap=true}
   else if(mode.eye){ // fixed to the car body, with a little head movement
@@ -1244,8 +1253,8 @@ const view=(c,dt,w,h)=>{let fov=62;const fx=sin(c.h),fz=cos(c.h),{cp,cl}=c,b=c.m
     for(let k=0,n=max(1,Math.ceil(dt*120)),q=dt/n;k<n;k++){c.cv+=(-c.ck*190-c.cv*17)*q;c.ck+=c.cv*q}c.ck=clamp(c.ck,-.5,.5); // knock from hits and landings, on a spring
     let a=c.ca,D=c.cd,H=mode.h*(1+.0012*v)+c.cj*.55;
     if(state=='count'&&!calm&&!window.costa?.look){const u=clamp((cd-.9)/2.6,0,1),e=u*u*(3-2*u);a+=e*2.5;D=lerp(D,5.6,e);H=lerp(H,1.15,e)}else if(state=='done'&&!calm){c.ot=(c.ot||0)+dt*.35;const e=min(1,c.ot);a+=c.ot*e;D=lerp(D,7,e);H=lerp(H,1.7,e)}else c.ot=0;
-    const sx=sin(a),sz=cos(a);let d=D;while(d>2.6&&walled(c.x-sx*d,c.z-sz*d))d-=.5;c.cl0=snap?d:d<(c.cl0??d)?damp(c.cl0,d,18,dt):damp(c.cl0,d,3,dt);D=min(D,c.cl0+.01);
-    cp.set(c.x-sx*D,0,c.z-sz*D);cp.y=max(c.cy+H-c.ck*.5,height(cp.x,cp.z)+.75,.7);cam.position.copy(cp);cl.set(c.x+sx*(3.5+.05*v),lerp(c.cy,c.y,.5)+mode.look+c.ck*.25,c.z+sz*(3.5+.05*v));
+    const sx=sin(a),sz=cos(a);let d=D;while(d>2.6&&walled(c.x-sx*d,c.z-sz*d,c))d-=.5;c.cl0=snap?d:d<(c.cl0??d)?damp(c.cl0,d,18,dt):damp(c.cl0,d,3,dt);D=min(D,c.cl0+.01);
+    cp.set(c.x-sx*D,0,c.z-sz*D);cp.y=max(c.cy+H-c.ck*.5,height(cp.x,cp.z,c.dk?c.y+1.5:null)+.75,.7);cam.position.copy(cp);cl.set(c.x+sx*(3.5+.05*v),lerp(c.cy,c.y,.5)+mode.look+c.ck*.25,c.z+sz*(3.5+.05*v));
     if(!still){const q=clamp((b.ax-7)/14,0,1)*.006*(v<45?1:.3)+nb*.011+c.shake*.1;cam.position.y+=q*(sin(clock*71)+sin(clock*113+1))*.7;const g=q*sin(clock*83+2)*.8;cam.position.x+=g*sz;cam.position.z-=g*sx}
     cam.lookAt(cl);c.cr=damp(c.cr,still?0:clamp(b.al*.0013,-.042,.042)*mode.bank+c.dr*clamp(-c.vr*.0022,-.03,.03),4.5,dt);up=c.cr;c.snap=false;fov=mode.fov;if(!calm)fov+=clamp(v,0,70)*.25+nb*8}
   if(state!='menu'){if(w<h)fov+=8;else if(w>h*2)fov-=10}
@@ -1260,7 +1269,7 @@ const animate=()=>{
   if(wheel&&!calm)wheel.rotation.z=clock*.12;if(!calm)for(const p of spins)p.f?p.f(clock):p.o.rotation.z=clock*p.v;beam.bag.rotation.y=calm?0:clock*1.6;blow();
   const f=calm||clock*3%2<1;sirens[0].color.setRGB(...(f?[9,.25,.15]:[.25,.01,.01]));sirens[1].color.setRGB(...(f&&!calm?[.01,.03,.3]:[.3,1.1,10]))};
 const mc=$('map').getContext('2d'),mx=v=>150+v*.335,bg=document.createElement('canvas');bg.width=bg.height=300;
-function drawMap(){const x=bg.getContext('2d');x.clearRect(0,0,300,300);x.fillStyle='#12303ab8';x.beginPath();x.arc(150,150,148,0,7);x.fill();x.lineJoin=x.lineCap='round';const line=(s,c,w,cl)=>{x.beginPath();s.forEach((p,i)=>x[i?'lineTo':'moveTo'](mx(-p.x),mx(-p.z)));if(cl)x.closePath();x.strokeStyle=c;x.lineWidth=w;x.stroke()};line(spur,'#ffffff77',5);line(track,'#fff',9,true);const p=track[0];x.save();x.translate(mx(-p.x),mx(-p.z));x.rotate(-p.h);x.fillStyle='#e8432e';x.fillRect(-10,-3,20,6);x.restore()}
+function drawMap(){const x=bg.getContext('2d');x.clearRect(0,0,300,300);x.fillStyle='#12303ab8';x.beginPath();x.arc(150,150,148,0,7);x.fill();x.lineJoin=x.lineCap='round';const line=(s,c,w,cl)=>{x.beginPath();s.forEach((p,i)=>x[i?'lineTo':'moveTo'](mx(-p.x),mx(-p.z)));if(cl)x.closePath();x.strokeStyle=c;x.lineWidth=w;x.stroke()};line(spur,'#ffffff77',5);line(track,'#fff',9,true);for(const l of L.flyovers||[])line(l,'#ffc531',3.5);const p=track[0];x.save();x.translate(mx(-p.x),mx(-p.z));x.rotate(-p.h);x.fillStyle='#e8432e';x.fillRect(-10,-3,20,6);x.restore()}
 const hud=()=>{for(const c of humans){const i=c.hu;$('kmh'+i).textContent=Math.round(abs(c.vf)*3.6);$('nit'+i).style.transform=`scaleX(${c.nitro})`;
     if(isAdv()&&cf.mode==MODES[1]){const v=cf.goal=='dash'?stage:cf.goal=='coins'?got:score;$('pos0').innerHTML=`${v.toLocaleString()}<small> of ${cf.need.toLocaleString()}</small>`;$('sub0').textContent=`Time left ${fmt(max(0,cf.s[0]-t))}`+(combo>60?`\nDrifting +${Math.round(combo/10)*10}`:'')}
     else if(cf.mode==MODES[1]){$('pos0').textContent=score.toLocaleString();$('sub0').textContent=`${got} of ${coins.length} coins`+(combo>60?`, drifting +${Math.round(combo/10)*10}`:'')}
@@ -1333,7 +1342,7 @@ addEventListener('pagehide',()=>{saveFree()});
 
 loadWorld(cf.track);applyGfx();ui();setSnd();toMenu();$('load').hidden=true;
 // Hooks for automated playtests.
-window.costa={cam,LEVELS,stars,goPage,get cf(){return cf},get q(){return{tier,shrink,pr,soft}},setTier,get s(){return{state,me,humans,cars,cops,t,score,got,cd,stage,goals,bust}},tick,drive,at,near,get TN(){return TN},get track(){return track},get L(){return L},ramps,coins,houses,cells,height,roadD,keys,pads,opt,R,begin,auto(n){for(let i=0;i<n;i++){for(const c of humans){const a=drive(c,0),k=pads[c.hu];k.right=k.left=0;c.st=a.steer;k.up=a.thr;k.down=a.brk}tick(1/60)}}};
+window.costa={cam,LEVELS,stars,goPage,get cf(){return cf},get q(){return{tier,shrink,pr,soft}},setTier,get s(){return{state,me,humans,cars,cops,t,score,got,cd,stage,goals,bust}},tick,drive,at,near,get TN(){return TN},get track(){return track},get L(){return L},ramps,coins,houses,cells,height,land,roadD,deckG,keys,pads,opt,R,begin,auto(n){for(let i=0;i<n;i++){for(const c of humans){const a=drive(c,0),k=pads[c.hu];k.right=k.left=0;c.st=a.steer;k.up=a.thr;k.down=a.brk}tick(1/60)}}};
 requestAnimationFrame(frame)};
 if(!T)fail('The 3D library could not load. Check your connection and reload.');
 else if(!window.CARS3D)fail('The car models could not load. Check your connection and reload.');

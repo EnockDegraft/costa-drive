@@ -22,7 +22,7 @@ The menu is one page per choice: game type, level, city, time of day, then car. 
 | Red Canyon | 3.3 km | Desert hairpins inside a ring of layered cliffs, with rock towers, a telegraph line, a filling station and tumbleweed |
 | Frost Ridge | 3 km | Snowy mountain pass through deep forest, with a working chairlift. The ploughed middle of the road grips better than its edges |
 | Harbour City | 3 km | Street circuit under neon signs and an elevated railway, with a container port. It rains at night |
-| Ghana Road | 1.9 km | Accra: from Neoplan Station by Abeka, Lapaz and Ofankor to Pokuase, then back down the N6 through the Pokuase Interchange, Taifa Junction, Dome, Achimota, Apenkwa and Caprice to Kwame Nkrumah Circle. The N1 is the short cut |
+| Ghana Road | 1.9 km | Accra: from Neoplan Station by Abeka, Lapaz and Ofankor to Pokuase, then back down the N6 through the Pokuase Interchange, Taifa Junction, Dome, Achimota, Apenkwa and Caprice to Kwame Nkrumah Circle. The N1 is the short cut. You can drive over and under six flyovers (overheads) |
 
 Each map can be driven by day, at sunset or at night. The tarmac turns damp and reflective at night. Clouds drift and shade the ground, plants sway in the wind, and each map has its own light and weather: blowing dust, snowfall and northern lights, or rain.
 

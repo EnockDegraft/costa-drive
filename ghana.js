@@ -55,7 +55,7 @@ const paint = x => {
   put('ad3', 512, 1088, 512, 256, () => { fill('#12264a'); x.strokeStyle = '#f7c619'; x.lineWidth = 7; for (let i = 1; i < 5; i++) { x.beginPath(); x.arc(70, 128, i * 24, -.9, .9); x.stroke(); } tx('TROTRO FM', 310, 100, 72, '#fff', 350); tx('99.1 on every journey', 310, 170, 36, '#f7c619', 350, '600'); });
   put('station', 0, 1344, 1024, 128, () => { fill('#0c3f7a'); tx('NEOPLAN STATION', 390, 68, 88, '#fff', 700); tx('ACCRA', 890, 68, 62, '#f7c619', 200); });
   put('limit', 512, 1472, 96, 96, () => { fill('#f3efe2'); x.fillStyle = '#c8102e'; x.beginPath(); x.arc(48, 48, 46, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(48, 48, 34, 0, 7); x.fill(); tx('50', 48, 52, 42, '#111'); });
-  put('ugl', 0, 1472, 512, 96, () => { fill('#f3efe2'); tx('ANIDASO UNIVERSITY', 256, 52, 48, '#1b2f63', 480); });
+  put('overhead', 0, 1472, 512, 96, () => { fill('#1a4fa0'); x.strokeStyle = '#fff'; x.lineWidth = 4; x.strokeRect(5, 5, 502, 86); tx('OVERHEAD', 220, 52, 62, '#fff', 380); x.fillStyle = '#fff'; x.beginPath(); for (const p of [[455, 16], [488, 50], [466, 50], [466, 80], [444, 80], [444, 50], [422, 50]]) x.lineTo(...p); x.fill(); });
 };
 
 /* ---------- small helpers ---------- */
@@ -83,13 +83,13 @@ const layout = ({solid, clear, free2, steep}) => {
   yard.y = max(...[[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]].map(([u, o]) => land(...turn(yard, u * yard.w / 2, o * yard.d / 2)))) + .06;
   inYard = (x, z, m) => { const dx = x - yard.x, dz = z - yard.z; return abs(dx * cos(yard.a) - dz * sin(yard.a)) < yard.w / 2 + m && abs(dx * sin(yard.a) + dz * cos(yard.a)) < yard.d / 2 + m; };
   decks = flyovers(); // the pillars must stand before the houses do
-  for (const d of decks) d.blocks.forEach(b => solid(b[0], b[1], b[2]));
-  const nearDeck = (x, z, m) => decks.some(d => d.line.some(p => hypot(p.x - x, p.z - z) < m + d.w / 2));
+  for (const d of decks) d.blocks.forEach(b => E.addSolid({x: b[0], z: b[1], r: b[2], under: true}));
+  const nearDeck = (x, z, m) => overDeck(x, z, m);
   // The statue at Circle gets its open plaza before anyone builds there.
   plaza = null; { const c = PLACES.find(p => p.n == 'KWAME NKRUMAH CIRCLE').i; for (let o = 18; o < 40 && !plaza; o++) for (const d of [0, 4, -4, 8, -8, 12, -12, 16, -16, 22, -22, 28]) for (const e of [1, -1]) { const [x, z, p] = side(c + d, e * o); if (!plaza && clear(x, z, 17) && free2(x, z, 8) && !inYard(x, z, 9) && steep(x, z) < 3 && hypot(x - E.track[0].x, z - E.track[0].z) > 44 && !nearDeck(x, z, 8) && !lane(x, z, 7)) plaza = {x, z, a: faceRoad(p, e)}; } if (plaza) solid(plaza.x, plaza.z, 6.8); }
   const put = (k, x, z, a, gap) => {
     const [w, d] = KINDS[k], q = {x, z, a}, cs = [[-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]].map(([u, o]) => turn(q, u * w / 2, o * d / 2)), hs = cs.map(c => land(...c));
-    if (hypot(x, z) > 432 || plaza && hypot(x - plaza.x, z - plaza.z) < hypot(w, d) / 2 + 9 || cs.some(([a, b]) => !clear(a, b, gap) || inYard(a, b, 5) || !free2(a, b, .4) || hypot(a - E.track[0].x, b - E.track[0].z) < 42) || max(...hs) - min(...hs) > 3.2 || nearDeck(x, z, hypot(w, d) / 2 + 1) || lane(x, z, hypot(w, d) / 2)) return false;
+    if (hypot(x, z) > 432 || hypot(x + 165, z - 175) < 20 /* the hilltop coins */ || plaza && hypot(x - plaza.x, z - plaza.z) < hypot(w, d) / 2 + 9 || cs.some(([a, b]) => !clear(a, b, gap) || inYard(a, b, 5) || !free2(a, b, .4) || hypot(a - E.track[0].x, b - E.track[0].z) < 42) || max(...hs) - min(...hs) > 3.2 || nearDeck(x, z, hypot(w, d) / 2 + 1) || lane(x, z, hypot(w, d) / 2)) return false;
     B[k].push({...q, y: max(...hs) - .25, n: vr() * 8 | 0, s: 1, c: pick(k == 'glass' ? ['#dfeaee', '#c9dbe2', '#e8eef0'] : k == 'hall' ? ['#f4f1e8', '#efe9da'] : ['#f0dfb8', '#e9c79a', '#cfe0d2', '#f3efe4', '#e8b7a0', '#bcd4e2', '#f0cf6c', '#d8c3dd'])});
     const r = min(w, d) / 2 - .2; for (let u = -w / 2 + r; u <= w / 2 - r + .01; u += max((w - 2 * r) / Math.ceil((w - 2 * r) / (r * 1.3) || 1), .5)) solid(...turn(q, u, 0), r);
     return true;
@@ -106,31 +106,75 @@ const layout = ({solid, clear, free2, steep}) => {
   for (let i = 0; i < 11; i++) park(yard.tro, -27 + i * 4.2, 6, i & 1 ? PI : 0, 5);
 };
 
-/* ---------- interchanges: raised roads over the track, for show ---------- */
-// A deck is a smooth line of [x, z, height above sea]. It rests on pillars and is solid where it comes down to the ground.
+/* ---------- interchanges: raised roads you can drive over, or under ---------- */
+// A deck is a smooth line of points {x, z, y, w}. It has side rails, rests on pillars, and is solid from below where it nears the ground.
+// Slip roads run from both ends down to the racing road, so a deck can be driven from one side to the other.
+const across = (p, w) => max(...[-1, -.5, 0, .5, 1].map(e => land(p.x + cos(p.h) * e * w / 2, p.z - sin(p.h) * e * w / 2)));
+const nearLine = (l, x, z, m) => l.some(p => abs(p.x - x) < 20 && hypot(p.x - x, p.z - z) < m + p.w / 2);
 const flyovers = () => {
   const out = [], c = n => { const p = PLACES.find(q => q.n == n); return at(p.i); };
   const deck = (pts, w, name) => { const cv = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(p[0], p[2], p[1])), false, 'centripetal'), n = Math.round(cv.getLength() / 4), line = cv.getSpacedPoints(n), blocks = [], pillars = [];
-    line.forEach((p, i) => { const q = line[min(i + 1, n)], r = line[max(i - 1, 0)]; p.h = atan2(q.x - r.x, q.z - r.z); });
-    line.forEach((p, i) => { const g = land(p.x, p.z), up = p.y - g; if (up < 5.2) { if (roadD(p.x, p.z) > w / 2 + 10.5) for (const e of [-1, 1]) blocks.push([p.x + cos(p.h) * e * w / 4, p.z - sin(p.h) * e * w / 4, w / 4 + .6]); } else if (i % 6 == 3 && roadD(p.x, p.z) > 12) { pillars.push({x: p.x, z: p.z, y: p.y, g, a: p.h}); blocks.push([p.x, p.z, 1.3]); } });
+    line.forEach((p, i) => { const q = line[min(i + 1, n)], r = line[max(i - 1, 0)]; p.h = atan2(q.x - r.x, q.z - r.z); p.w = w; });
+    line.forEach(p => p.y = max(p.y, across(p, w) + .12));
+    line.forEach((p, i) => { const g = land(p.x, p.z), up = p.y - g; if (up < 5.2) { if (up > .9 && roadD(p.x, p.z) > w / 2 + 10.5) for (const e of [-1, 1]) blocks.push([p.x + cos(p.h) * e * w / 4, p.z - sin(p.h) * e * w / 4, w / 4 + .6]); } else if (i % 6 == 3) { // a pillar, moved along a little where a road or another deck is in its way
+      const q = [0, 1, -1, 2, -2].map(k => line[i + k]).find(q => q && roadD(q.x, q.z) > 12 && q.y - land(q.x, q.z) >= 5.2 && !out.some(d => [d.line, ...d.slips].some(l => nearLine(l, q.x, q.z, 1.8))));
+      if (q) { pillars.push({x: q.x, z: q.z, y: q.y, g: land(q.x, q.z), a: q.h}); blocks.push([q.x, q.z, 1.3]); } } });
     // Never let a deck come down onto the racing road.
     if (line.some(p => roadD(p.x, p.z) < w / 2 + 9.5 && p.y - land(p.x, p.z) < 6.4)) return false;
     if (E.ramps.some(r => line.some(p => p.y - r.y < 13 && hypot(p.x - r.x - r.s * 25, p.z - r.z - r.c * 25) < 24 + w / 2))) return false;
     if (line.some(p => inYard(p.x, p.z, w / 2 + 2))) return false;
     if (blocks.some(b => lane(b[0], b[1], b[2]))) return false;
-    out.push({line, w, blocks, pillars, name}); return true; };
-  // Straight across the road at point p: up from the ground, over at height h, and down again.
-  // If a jump ramp or the road is in the way, try it at another angle.
-  const over = (p, h, turnBy, len, w, name, bend = 0) => [0, .15, -.15, .3, -.3, .45, -.45, .6, -.6, .75, -.75].some(t => { const a = p.h + PI / 2 + turnBy + t, P = []; for (let k = -5; k <= 5; k++) { const u = k / 5, x = p.x + sin(a) * u * len + cos(a) * bend * (1 - u * u), z = p.z + cos(a) * u * len - sin(a) * bend * (1 - u * u), g = land(x, z); P.push([x, z, lerp(p.y + h, g + .4, ss(.45, 1, abs(u)))]); } return deck(P, w, name); });
-  over(c('KWAME NKRUMAH CIRCLE'), 8, .1, 88, 11, 'circle'); over(c('KWAME NKRUMAH CIRCLE'), 14.5, -.62, 112, 8, 'circle', 10);
-  over(c('APENKWA'), 8, .5, 82, 12, 'apenkwa');
-  over(c('ACHIMOTA'), 8, -.1, 80, 10, 'achimota');
+    // Decks that cross need room for a car between them.
+    if (line.some(p => out.some(d => d.line.some(q => abs(p.y - q.y) < 5.6 && hypot(p.x - q.x, p.z - q.z) < w + 1)))) return false;
+    // A slip road must not run under a deck too low to pass.
+    if (line.some(p => p.y - land(p.x, p.z) < 5.6 && out.some(d => d.slips.some(l => nearLine(l, p.x, p.z, w / 2 + 1))))) return false;
+    // Keep the low ends off slip roads that are already there, and inside the map.
+    if (blocks.some(b => out.some(d => d.slips.some(l => nearLine(l, b[0], b[1], b[2] + 2)))) || line.some(p => hypot(p.x, p.z) > 440)) return false;
+    return {line, w, blocks, pillars, name}; };
+  // Straight across the road at point p: up from the ground, over at height h, and down again. turn and shift place it, bend curves it.
+  // If something is in the way, or an end has no way back to the road, it tries other places. The values below fit first time.
+  const over = (name, place, h, turn, shift, len, bend = 0, flat = .24) => { const p = typeof place == 'string' ? c(place) : {x: -place[0], z: place[1], y: place[2], h: 0}; let best = null;
+    for (const s of [0, 12, -12, 24, -24, 36, -36]) for (const t of [0, .15, -.15, .3, -.3, .45, -.45, .6, -.6, .8, -.8, 1, -1]) { const a = p.h + PI / 2 + turn + t, P = [];
+      for (let k = -5; k <= 5; k++) { const u = k / 5, l = u * len + shift + s, b = bend * (1 - u * u), x = p.x + sin(a) * l + cos(a) * b, z = p.z + cos(a) * l - sin(a) * b; P.push([x, z, lerp(p.y + h, land(x, z) + .15, ss(flat, 1, abs(u)))]); }
+      const d = deck(P, 12, name); if (!d) continue;
+      const A = d.line[0], Z = d.line.at(-1); d.ends = [slip(A, A.h + PI, d, [...out, d]), slip(Z, Z.h, d, [...out, d])]; d.slips = d.ends.filter(Boolean); d.at = [name, h, +(turn + t).toFixed(2), shift + s];
+      if (!best || d.slips.length > best.slips.length) best = d; if (best.slips.length == 2) return out.push(best); }
+    if (best) out.push(best); };
+  over('circle', [177, -345, 13], 8, -2.79, 0, 118, 0, .55); // one long overhead across both roads by Circle
+  over('apenkwa', 'APENKWA', 8, .5, 0, 82); over('achimota', [88, -14, 21.5], 8, -2.53, 0, 80);
   // Pokuase: four levels, counting the road you drive on.
-  over(c('POKUASE INTERCHANGE'), 8, 0, 128, 12, 'pokuase'); over(c('POKUASE INTERCHANGE'), 14.5, .72, 140, 8, 'pokuase', 16); over(c('POKUASE INTERCHANGE'), 21, -.75, 150, 8, 'pokuase', -16);
+  over('pokuase', 'POKUASE INTERCHANGE', 8, -.3, 12, 100); over('pokuase', 'POKUASE INTERCHANGE', 14.5, .27, 12, 92, -14); over('pokuase', 'POKUASE INTERCHANGE', 21, .55, 0, 112, 14);
   return out;
 };
+// The best smooth curve from the foot of a deck to the racing road, joining it like a motorway slip road.
+const slip = (foot, h, deck, all) => {
+  let best = null, cost = 1e9; const dx = sin(h), dz = cos(h), low = all.flatMap(d => d.blocks);
+  const ends = []; for (let i = 0; i < E.TN; i += 4) ends.push(at(i)); // where it may join: the racing road, or another slip road
+  for (const d of all) for (const l of d.slips || []) l.forEach((p, k) => { if (k > 4 && k % 3 == 0 && roadD(p.x, p.z) > 16) ends.push({x: p.x, z: p.z, tx: sin(p.h), tz: cos(p.h), slip: true}); });
+  for (const p of ends) { const D = hypot(p.x - foot.x, p.z - foot.z); if (D < 24 || D > 230) continue;
+    for (const e of [1, -1]) for (const q of [.35, .6, 1]) for (const g of [.35, .6, 1]) { const n = Math.ceil(D * (.8 + (q + g) * .4) / 4), l = [];
+      for (let k = 0; k <= n; k++) { const t = k / n, a = (1 - t) ** 3, b = 3 * t * (1 - t) ** 2, c = 3 * t * t * (1 - t), f = t ** 3; l.push({x: a * foot.x + b * (foot.x + dx * D * q) + c * (p.x - p.tx * e * D * g) + f * p.x, z: a * foot.z + b * (foot.z + dz * D * q) + c * (p.z - p.tz * e * D * g) + f * p.z}); }
+      let len = 0, bend = 0, bad = false, joined = 0;
+      l.forEach((v, k) => { const u = l[max(k - 1, 0)], w = l[min(k + 1, n)]; v.h = atan2(w.x - u.x, w.z - u.z); v.w = lerp(deck.w, 7.6, min(1, k / 3)); if (k) { const s = hypot(v.x - u.x, v.z - u.z); len += s; bend = max(bend, abs(atan2(sin(v.h - u.h), cos(v.h - u.h))) / s); } });
+      if (len + bend * 400 > cost || bend > 1 / 13) continue;
+      for (let k = 1; k <= n && !bad; k++) { const v = l[k], r = roadD(v.x, v.z); if (r < 12) { joined++; if (r > roadD(l[k - 1].x, l[k - 1].z) + .5) bad = true; } else if (joined) bad = true;
+        bad ||= joined > (p.slip ? 0 : 14) || hypot(v.x, v.z) > 446 || inYard(v.x, v.z, 5) || hypot(v.x - E.track[0].x, v.z - E.track[0].z) < 40 || abs(land(v.x, v.z) - land(l[k - 1].x, l[k - 1].z)) > 1.3 || low.some(b => hypot(b[0] - v.x, b[1] - v.z) < b[2] + 4.2 && hypot(b[0] - foot.x, b[1] - foot.z) > 26); }
+      if (!bad) { cost = len + bend * 400; best = l; } } }
+  best?.forEach((v, k) => { v.y = k ? across(v, v.w) + lerp(.12, .03, ss(13, 9, roadD(v.x, v.z))) : foot.y; });
+  return best;
+};
+// True where a deck or slip road is, so that lamps, rails, trees, stalls and signs keep off it.
+const overDeck = (x, z, m = 1.5) => !!decks && decks.some(d => [d.line, ...d.slips].some(l => nearLine(l, x, z, m)));
 const buildDecks = inst => {
   const P = [], K = [], grey = C('#a6a49c'), dark = C('#4a4c4e'), side1 = C('#c9c6bb'), kerb = C('#e8e4d8'), quad = (a, b, d, e, c) => { P.push(...a, ...b, ...d, ...d, ...b, ...e); for (let i = 0; i < 6; i++) K.push(c.r, c.g, c.b); };
+  for (const d of decks) {
+    E.addDeck(d.line); d.slips.forEach(l => E.addDeck(l));
+    // Side rails keep cars on the deck. The blocks under its low ends only stop cars that are not on it.
+    d.line.forEach((p, i) => { if (p.y - land(p.x, p.z) < .7) return; const n = d.line[min(i + 1, d.line.length - 1)], l = hypot(n.x - p.x, n.z - p.z) || 4; for (const e of [-1, 1]) E.addSolid({x: p.x + cos(p.h) * e * (d.w / 2 - .3), z: p.z - sin(p.h) * e * (d.w / 2 - .3), y: p.y, r: .35, nx: -cos(p.h) * e, nz: sin(p.h) * e, l: l / 2 + .8}); });
+    for (const l of d.slips) for (let i = 0; i < l.length - 1; i++) { const a = l[i], b = l[i + 1], v = (p, o, h = 0) => [p.x + cos(p.h) * o, p.y + h, p.z - sin(p.h) * o], join = roadD(b.x, b.z) < 9.5;
+      for (const [o0, o1, h, c] of [[-1, 1, 0, dark], ...(join ? [] : [[-.94, -.9, .02, kerb], [.9, .94, .02, kerb]])]) quad(v(b, o0 * b.w / 2, h), v(b, o1 * b.w / 2, h), v(a, o0 * a.w / 2, h), v(a, o1 * a.w / 2, h), c);
+      for (const e of [-1, 1]) { const f = (p, k) => v(p, e * (p.w / 2 + k * .7), k ? -.7 : 0); e < 0 ? quad(f(b, 1), f(b, 0), f(a, 1), f(a, 0), side1) : quad(f(b, 0), f(b, 1), f(a, 0), f(a, 1), side1); } }
+  }
   for (const {line, w} of decks) for (let i = 0; i < line.length - 1; i++) {
     const v = (p, o, h) => [p.x + cos(p.h) * o, p.y + h, p.z - sin(p.h) * o], a = line[i], b = line[i + 1], q = w / 2;
     const pr = [[-q, -1.1], [-q, .95], [-q + .35, .95], [-q + .35, 0], [q - .35, 0], [q - .35, .95], [q, .95], [q, -1.1], [q - 1.6, -1.5], [-q + 1.6, -1.5], [-q, -1.1]];
@@ -144,9 +188,17 @@ const buildDecks = inst => {
   const lp = decks.flatMap(d => d.line.filter((p, i) => i % 9 == 4 && p.y - land(p.x, p.z) > 5).map((p, i) => ({x: p.x + cos(p.h) * (d.w / 2 - .2) * (i & 1 ? 1 : -1), z: p.z - sin(p.h) * (d.w / 2 - .2) * (i & 1 ? 1 : -1), y: p.y + .9, a: p.h + (i & 1 ? -PI / 2 : PI / 2)})));
   inst(merge([[cyl(.06, .1, 6, 7), '#8d9496', 0, 3, 0], [box(.08, .08, 1.8), '#8d9496', 0, 6, .8]]), flat, lp, false, 420); inst(merge([[box(.3, .06, .8), '#fff', 0, 5.94, 1.5]]), E.lampM, lp, false, 700);
   // Traffic on the decks.
-  const cars = decks.flatMap(d => [0, 1, 2, 3, 4].map(k => ({d, u: (k + vr() * .6) / 5, v: (.5 + vr() * .25) * 13 / (d.line.length * 4), e: k & 1 ? 1 : -1, c: pick(['#e8b020', '#e6e4dc', '#23282d', '#7c2a26', '#c9ced2'])})));
+  const cars = decks.flatMap(d => [0, 1, 2].map(k => ({d, u: (k + vr() * .6) / 3, v: (.5 + vr() * .25) * 13 / (d.line.length * 4), e: k & 1 ? 1 : -1, c: pick(['#e8b020', '#e6e4dc', '#23282d', '#7c2a26', '#c9ced2'])})));
   const m = new T.InstancedMesh(E.AUTO[1], E.carM2, cars.length); cars.forEach((q, i) => m.setColorAt(i, C(q.c))); m.frustumCulled = false; m.castShadow = true; E.world.add(m);
-  const go = t => { cars.forEach((q, i) => { let u = (q.u + t * q.v) % 1; if (q.e < 0) u = 1 - u; const n = q.d.line.length - 1, f = u * n, k = min(floor(f), n - 1), a = q.d.line[k], b = q.d.line[k + 1], r = f - k, x = lerp(a.x, b.x, r), z = lerp(a.z, b.z, r), y = lerp(a.y, b.y, r); tmp.position.set(x - cos(a.h) * q.e * q.d.w * .22, y + .02, z + sin(a.h) * q.e * q.d.w * .22); tmp.rotation.set(-atan2(b.y - a.y, 4) * q.e, a.h + (q.e < 0 ? PI : 0), 0, 'YXZ'); tmp.scale.setScalar(1); tmp.updateMatrix(); m.setMatrixAt(i, tmp.matrix); }); m.instanceMatrix.needsUpdate = true; };
+  E.movers.push(...cars); let last = null;
+  const go = t => { const dt = clamp(t - (last ?? t), 0, .1); last = t;
+    cars.forEach((q, i) => { const n = q.d.line.length - 1;
+      // Wait for a car ahead.
+      const s = sin(q.a || 0), c = cos(q.a || 0), wait = q.x != null && E.cars.some(o => { const dx = o.x - q.x, dz = o.z - q.z, f = dx * s + dz * c; return f > 0 && f < 13 && abs(dx * c - dz * s) < 2.4 && abs(o.y - q.y) < 2.5; });
+      if (!wait) q.u = (q.u + dt * q.v) % 1;
+      const u = q.e < 0 ? 1 - q.u : q.u, f = u * n, k = min(floor(f), n - 1), a = q.d.line[k], b = q.d.line[k + 1], r = f - k, x = lerp(a.x, b.x, r) - cos(a.h) * q.e * q.d.w * .22, z = lerp(a.z, b.z, r) + sin(a.h) * q.e * q.d.w * .22, y = lerp(a.y, b.y, r), v = wait ? 0 : q.v * n * 4 * q.e;
+      Object.assign(q, {x, z, y, vx: sin(a.h) * v, vz: cos(a.h) * v, a: a.h + (q.e < 0 ? PI : 0)});
+      tmp.position.set(x, y + .02, z); tmp.rotation.set(-atan2(b.y - a.y, 4) * q.e, q.a, 0, 'YXZ'); tmp.scale.setScalar(1); tmp.updateMatrix(); m.setMatrixAt(i, tmp.matrix); }); m.instanceMatrix.needsUpdate = true; };
   go(0); E.spins.push({f: go});
 };
 
@@ -210,6 +262,9 @@ const build = k => {
     inst(merge([[box(28, .35, 2.2), '#c9c4b6', 0, 6.5, 0], ...[-1, 1].flatMap(e => [[box(28, .08, .08), '#2f7f5a', 0, 7.75, e * 1.05], [box(28, .08, .08), '#2f7f5a', 0, 7.2, e * 1.05], [box(28, .1, .14), '#f2b90c', 0, 6.72, e * 1.1]]), ...[...Array(15)].flatMap((_, i) => [-1, 1].map(e => [box(.07, 1.2, .07), '#2f7f5a', -14 + i * 2, 7.2, e * 1.05])), ...[-13, 13].flatMap(x => [[box(1, 6.6, 1.4), '#b3aea2', x, 3.1, 0], [box(1.8, .28, 9.4), '#c9c4b6', x, 3.3, 4.6, .76], ...[-.87, .87].flatMap(e => [[box(.07, .08, 9.4), '#2f7f5a', x + e, 4.55, 4.7, .76], ...[0, 1, 2, 3, 4].map(i => [box(.06, 1.1, .06), '#2f7f5a', x + e, 6.5 - i * 1.42, 1.9 + i * 1.5])]), ...[...Array(14)].map((_, i) => [box(1.7, .1, .34), '#a9a498', x, 6.35 - i * .46, 1.4 + i * .485])])]), flat, fb); }
   // Place name boards, each at its own place on the road.
   const boards = []; PLACES.forEach((q, n) => { for (let d = 0; d < 26; d++) { const [x, z, p] = side(q.i - 10 + d, -11.8); if (!ok(x, z, .4, 9.6)) continue; const b = {x, z, y: land(x, z), a: p.h + PI}, [u, v] = turn(b, 0, .07); faces.push([sign('p' + n, 4.4, 1.1), '#fff', u, b.y + 2.9, v, 0, b.a]); boards.push(b); solid(x, z, .4); q.board = 1; break; } });
+  // A blue sign where each slip road leaves the racing road.
+  const ups = []; for (const d of decks) for (const l of d.slips) { const j = l.findLastIndex(p => roadD(p.x, p.z) > 15); if (j < 1) continue; const p = l[j]; for (const e of [1, -1]) { const x = p.x + cos(p.h) * e * 6, z = p.z - sin(p.h) * e * 6; if (roadD(x, z) < 10 || !k.free2(x, z, .6)) continue; const b = {x, z, y: land(x, z), a: p.h}, [u, v] = turn(b, 0, .07); faces.push([sign('overhead', 4.4, .83), '#fff', u, b.y + 2.9, v, 0, b.a]); boards.push(b); solid(x, z, .3); ups.push(b); break; } }
+  view.overhead = ups[0]; L.over = decks; L.flyovers = decks.flatMap(d => [d.line, ...d.slips]);
   inst(merge([[box(4.6, 1.3, .1), '#8d9294', 0, 2.9, 0], [cyl(.06, .06, 3, 6), '#8d9294', -1.7, 1.4, -.03], [cyl(.06, .06, 3, 6), '#8d9294', 1.7, 1.4, -.03]]), flat, boards, false, 420);
   inst(merge([[box(6.5, 1.1, .12), '#2b2f31', 0, 0, 0]]), flat, backs, false, 300);
 
@@ -235,7 +290,7 @@ const build = k => {
   inst(taxiG, E.carM2, taxi.map((p, i) => ({...p, c: ['#ffffff', '#c8d4da', '#d8b0a0', '#b8c8b0'][i % 4]})), true, 320); inst(troG(), E.carM2, tro.map((p, i) => ({...p, c: ['#e6e4dc', '#e8c25a', '#a8c0cc', '#d8a090'][i % 4]})), true, 320);
 
   // Open concrete drains beside the built-up road, bridged at corners and ramps.
-  { const runs = [], good = (i, sd) => { const [x, z] = side(i, sd * 9.05), [u, v] = side(i, sd * 15); return roadD(x, z) > 8.9 && k.clear(u, v, 11) && !['campus', 'hills'].includes(kindAt(i).kind) && abs(at(i).k) < .012 && floor(i / 9) % 7; }; for (const sd of [-1, 1]) { let a = -1; for (let i = 0; i <= E.TN; i++) { const g = i < E.TN && good(i, sd); if (g && a < 0) a = i; if (!g && a >= 0) { if (i - a > 4) runs.push({a, b: i - 1, sd}); a = -1; } } }
+  { const runs = [], good = (i, sd) => { const [x, z] = side(i, sd * 9.05), [u, v] = side(i, sd * 15); return roadD(x, z) > 8.9 && !overDeck(x, z) && k.clear(u, v, 11) && !['campus', 'hills'].includes(kindAt(i).kind) && abs(at(i).k) < .012 && floor(i / 9) % 7; }; for (const sd of [-1, 1]) { let a = -1; for (let i = 0; i <= E.TN; i++) { const g = i < E.TN && good(i, sd); if (g && a < 0) a = i; if (!g && a >= 0) { if (i - a > 4) runs.push({a, b: i - 1, sd}); a = -1; } } }
     const lip = C('#b9b4a8'), wall = C('#7d786c'), mud = C('#2f2c26'); E.strips(runs, [[-.12, .04], [-.12, .2], [.1, .2], [.1, .07], [.62, .07], [.62, .2], [.84, .2], [.84, .04]], (i, n) => n == 3 ? mud : n == 2 || n == 4 ? wall : lip, E.blockM, 9.15); }
   // Power poles with transformers and tangled wires.
   { const ps = []; for (let i = 4; i < E.TN; i += 13) { const [x, z, p] = side(i, 11.9); ps.push(k.clear(x, z, 10.6) && ok(x, z, .4, 10) ? {x, z, y: land(x, z) - .2, a: p.h + PI / 2, r: (vr() - .5) * .06, i} : null); } const l = ps.filter(Boolean); l.forEach(p => solid(p.x, p.z, .3));
@@ -255,10 +310,10 @@ return {
     Night: {hor: ['#2c3048', .38], air: [.0019, .03, .12], glow: 3.6}},
   col: {sand: '#b98a5c', wet: '#7a5a3c', g1: '#a39258', g2: '#84804a', rock: '#8a7460', dirt: '#ab6a42', edge: '#9c5f3c', tuft: '#a8a04e'},
   pts: ROAD.map(M), spur: N1.map(M),
-  land(x, z) { const e = -x, n = z, g = (a, b, h, w) => h * Math.exp(-(((e - a) ** 2 + (n - b) ** 2) / w ** 2)); return 13 + wob(x, z) * 2.6 + 17 * ss(-120, 260, n) + g(165, 175, 30, 60) + g(40, 335, 26, 70); }, // flat by the sea, hilly to the north
+  land(x, z) { const e = -x, n = z, g = (a, b, h, w) => h * Math.exp(-(((e - a) ** 2 + (n - b) ** 2) / w ** 2)); return 13 + wob(x, z) * 2.6 + 17 * ss(-120, 260, n) + g(165, 175, 30, 60) + g(150, 330, 26, 60); }, // flat by the sea, hilly to the north
   blend: () => [13, 58],
   plant: (x, z, y, q) => { const forest = hypot(-x - 225, z + 50) < 66; return inYard(x, z, 4) ? 0 : q < (forest ? .8 : wob(x * 1.6 + 40, z * 1.6) > .1 ? .3 : .1) ? 'tree' : q > .955 ? 'palm' : q > .94 ? 'rock' : 0; }, // Achimota Forest, east of the N6
-  layout, build,
+  layout, build, over: overDeck,
   signs({ads, gan, limit, inst}) {
     signT = new T.CanvasTexture(E.paint2d(1024, 2048, paint)); signT.colorSpace = T.SRGBColorSpace; signT.anisotropy = 8;
     signM = new T.MeshStandardMaterial({map: signT, vertexColors: true, emissiveMap: signT, emissive: '#ffffff', emissiveIntensity: 0, roughness: .55}); own = [signT, signM];
