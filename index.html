@@ -665,7 +665,7 @@ const makeCar=(type,paint,cop)=>{const o=new T.Group(),body=new T.Group(),q=M3[t
   const lod=n=>{if(n==o.lod)return;o.lod=n;for(const e of nearP)e.visible=!n;farP[0].material=n?pm:shadeM;farP[1].material=n?tm:shadeM;for(const e of hubs)e.geometry=cg(type,n,'wheel')};lod(0);
   const pool=add(poolG,poolM,o);pool.visible=false;pool.receiveShadow=false;pool.renderOrder=2;scene.add(o);return{o,body,wh,pool,lod,brake:tm.brake,sw,sax:new T.Vector3(...q.sax),fl,r:q.r,H:q.top,own:[pm,tm],b:{y:0,vy:0,p:0,vp:0,r:0,vr:0,ax:0,al:0,v:0,h:0,air:false,s:0}}};
 const newCar=(type,paint,name,cop)=>({name,type,s:CARS[type],m:makeCar(type,paint,cop),x:0,z:0,y:0,h:0,vx:0,vz:0,vy:0,st:0,ground:true,air:0,nitro:1,i:0,prog:0,lap:0,spin:0,k:1,lane:0,vf:0,vr:0,fin:0,up:new T.Vector3(0,1,0)});
-const place=(c,i,o=0)=>{const p=at(i);c.x=p.x-p.tz*o;c.z=p.z+p.tx*o;c.h=p.h;c.y=height(c.x,c.z);c.vx=c.vz=c.vy=c.st=c.vf=c.vr=c.w=c.dr=c.ds=c.ws=c.nb=c.slip=c.th=c.bp=0;c.gear=1;c.i=((i%TN)+TN)%TN;c.ground=true;c.air=0;c.wet=0};
+const place=(c,i,o=0)=>{const p=at(i);c.x=p.x-p.tz*o;c.z=p.z+p.tx*o;c.h=p.h;c.y=height(c.x,c.z);c.vx=c.vz=c.vy=c.st=c.vf=c.vr=c.w=c.dr=c.ds=c.ws=c.nb=c.slip=c.th=c.bp=0;c.gear=c.load=1;c.gv=null;c.i=((i%TN)+TN)%TN;c.ground=true;c.air=0;c.wet=0};
 const locate=c=>{let b=1e9,k=0;for(let d=-14;d<=14;d++){const p=at(c.i+d),q=(p.x-c.x)**2+(p.z-c.z)**2;if(q<b){b=q;k=d}}c.i=(c.i+k+TN)%TN;c.prog+=k;c.off=sqrt(b)};
 
 /* ---------- physics ---------- */
@@ -690,7 +690,7 @@ const step=(c,inp,dt)=>{
   c.nb=clamp((c.nb||0)+(boost?dt*5.5:-dt*2.6),0,1);if(boost){c.nitro=max(0,c.nitro-dt/2.6);c.rest=.5}else{c.rest=max(0,(c.rest||0)-dt);c.nitro=min(1,c.nitro+dt*(c.rest?0:.038)+dt*(c.drift?.2:0))}
   c.sg=lerp(c.sg??1,gripAt(c,road),1-exp(-9*dt));c.th=(c.th||0)+clamp(inp.thr-(c.th||0),-dt*14,dt*F.lag);c.bp=(c.bp||0)+clamp((inp.brk?1:0)-(c.bp||0),-dt*12,dt*9);c.ws=c.ws||0;c.dr=c.dr||0;
   if(c.ground){
-    const nb=c.nb,top=S.top*c.k*(road?1:S.off)*(1+.24*nb),pull=engine(c,F,max(vf,0),S.top*c.k,inp.thr,dt),acc=S.acc*(1+.5*nb)*(road?1:.8)*pull,mu=43*(S.grip/6.2)*c.sg*(1+.14*min(1,sp/55)**2); // mu: most sideways push the tyres give
+    const nb=c.nb,top=S.top*c.k*(road?1:S.off)*(1+.24*nb),pull=engine(c,F,max(vf,0),S.top*c.k,inp.thr,dt),acc=S.acc*(1+.5*nb)*(road?1:.8)*pull,mu=43*(S.grip/6.2)*c.sg*(c.load??1)*(1+.14*min(1,sp/55)**2); // mu: most sideways push the tyres give
     let ax=0;if(c.th>0&&vf<top)ax=c.th*acc*(1-(max(vf,0)/top)**2*.92);
     // Too much power for the ground spins the rear wheels, which wastes some of it.
     const room=mu*.55,spin=clamp((ax-room)/room,0,1)+(inp.thr&&vf<7&&vf>-1?.75*(1-vf/7):0);c.ws=lerp(c.ws,min(1,spin),.18);ax=min(ax,room*1.25);
@@ -718,7 +718,9 @@ const step=(c,inp,dt)=>{
   if(g>c.y+1.1&&g-g0>1.1){const v=hypot(c.vx,c.vz);if(v>1.5)ev.hit(c,min(8,v));c.vx*=-.3;c.vz*=-.3;
     // Stopped against a wall: turn the nose towards the open side, so the car can pull away.
     if(v<7&&inp.thr){const o=k=>{let n=0;for(const e of[.6,1.1,1.6])if(height(c.x+sin(c.h+k*e)*4,c.z+cos(c.h+k*e)*4)<c.y+1.1)n+=1;return n};c.h+=(o(1)>=o(-1)?1:-1)*.04}}else{c.x=nx;c.z=nz}
-  const gh=height(c.x,c.z),gv=(gh-g0)/dt;
+  const gh=height(c.x,c.z),gv=(gh-g0)/dt,was=c.ground;
+  // Weight on the tyres: light over a crest, heavy in a dip, and briefly unsettled after a landing. This scales the grip.
+  c.load=lerp(c.load??1,was?clamp(1+(gv-(c.gv??gv))/dt/70,.84,1.14):.75,1-exp(-(was?14:20)*dt));c.gv=was?gv:null;
   c.vy-=23*dt;c.y+=c.vy*dt;
   if(c.y<=gh||(c.ground&&c.y-gh<.3&&gv>-9&&c.vy<4)){if(!c.ground)ev.land(c,c.air,c.vy);c.y=gh;c.vy=clamp(gv,-14,15);c.ground=true;c.air=0}else{c.ground=false;c.air+=dt}
   for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const l=cells.get(key(c.x+a*20,c.z+b*20));if(l)for(const s of l){const dx=c.x-s.x,dz=c.z-s.z;if(s.nx!=null){const u=dx*s.nx+dz*s.nz,a=abs(dx*s.nz-dz*s.nx);if(a<s.l&&u<1.25&&u>-1.1&&c.y<gh+1.1){const q=u<0?.3:1.25-u;c.x+=q*s.nx;c.z+=q*s.nz;const vn=c.vx*s.nx+c.vz*s.nz;if(vn<0){c.vx-=1.25*vn*s.nx;c.vz-=1.25*vn*s.nz;const f=1-min(.25,-vn*.012);c.vx*=f;c.vz*=f;const t=abs(c.vx*s.nz-c.vz*s.nx);if(t<4&&fx*s.nx+fz*s.nz<-.3)c.h+=(fz*s.nx-fx*s.nz>0?1:-1)*.02;if(t>4){const w=wrap(atan2(c.vx,c.vz)-c.h);if(abs(w)<1.2)c.h+=w*.12}ev.hit(c,-vn)}}continue}const d=hypot(dx,dz),m=s.r+1.25;if(d<m&&d>.001&&c.y<gh+5){const ux=dx/d,uz=dz/d,vn=c.vx*ux+c.vz*uz;c.x=s.x+ux*m;c.z=s.z+uz*m;if(vn<0){c.vx-=1.35*vn*ux;c.vz-=1.35*vn*uz;c.vx*=.9;c.vz*=.9;ev.hit(c,-vn);if(abs(c.vf)<7&&fx*ux+fz*uz<-.3)c.h+=(fz*ux-fx*uz>0?1:-1)*.025}}}}
@@ -918,7 +920,7 @@ const advTick=dt=>{t+=dt;if(cf.goal=='dash'){const g=goals[stage];if((g.x-me.x)*
   else{const l=cf.s[0]-t;if(l<10&&floor(l)!=floor(l+dt))tone(880,.08,.15)}};
 
 const tick=dt=>{
-  for(const c of cars){c.p0=c.x;c.p1=c.y;c.p2=c.z;c.p3=c.h;c.p4=c.spin;c.p5=c.spinR||0}
+  for(const c of cars){c.p0=c.x;c.p1=c.y;c.p2=c.z;c.p3=c.h;c.p4=c.spin;c.p5=c.spinR||0;c.p6=c.vx;c.p7=c.vz}
   if(state=='count'){const a=Math.ceil(cd-.6);cd-=dt;const b=Math.ceil(cd-.6);if(b!=a&&b>=0)tone(b?440:880,b?.2:.5,.3);$('cnt').textContent=b>0?b:'Go!';if(cd<=.6){state='race';t=0}}
   if(state=='race'||state=='done'){t+=dt;if(cd>0){cd-=dt;if(cd<=0)$('cnt').textContent=''}}
   const go=state!='count'&&state!='menu',lead=max(...humans.map(c=>c.fin?-1e9:c.prog)),still=state=='done'&&cf.mode!='Race';
@@ -1010,7 +1012,7 @@ const hud=()=>{for(const c of humans){const i=c.hu;$('kmh'+i).textContent=Math.r
 const cull=()=>{const f=TIERS[tier].far,p=cam.position;for(const q of world.squares||[])q.o.visible=hypot(q.x-p.x,q.z-p.z)<min(f,q.far*(tier>1?1:tier?.62:.4));for(const c of cars){const d=hypot(c.x-p.x,c.z-p.z)/cam.zoom;c.m.lod(d<(!tier?c.hu==null?0:12:lite.value?16:c.hu==null?26:60)?0:1)}};
 let last=0,acc=0;
 // Physics runs at 60 ticks a second. Cars are drawn part-way between the last two ticks, so motion stays smooth on faster screens.
-const ease=k=>{k=clamp(k,0,1);for(const c of cars){c.re=null;if(c.p0==null||hypot(c.x-c.p0,c.z-c.p2)>4)continue;c.re=[c.x,c.y,c.z,c.h,c.spin,c.spinR];c.x=lerp(c.p0,c.x,k);c.y=lerp(c.p1,c.y,k);c.z=lerp(c.p2,c.z,k);c.h=c.p3+wrap(c.h-c.p3)*k;c.spin=lerp(c.p4,c.spin,k);c.spinR=lerp(c.p5,c.spinR||0,k)}},unease=()=>{for(const c of cars)if(c.re){[c.x,c.y,c.z,c.h,c.spin,c.spinR]=c.re;c.re=null}};
+const ease=k=>{k=clamp(k,0,1);for(const c of cars){c.re=null;if(c.p0==null||hypot(c.x-c.p0,c.z-c.p2)>4)continue;c.re=[c.x,c.y,c.z,c.h,c.spin,c.spinR,c.vx,c.vz];c.x=lerp(c.p0,c.x,k);c.y=lerp(c.p1,c.y,k);c.z=lerp(c.p2,c.z,k);c.h=c.p3+wrap(c.h-c.p3)*k;c.spin=lerp(c.p4,c.spin,k);c.spinR=lerp(c.p5,c.spinR||0,k);c.vx=lerp(c.p6,c.vx,k);c.vz=lerp(c.p7,c.vz,k)}},unease=()=>{for(const c of cars)if(c.re){[c.x,c.y,c.z,c.h,c.spin,c.spinR,c.vx,c.vz]=c.re;c.re=null}};
 const frame=now=>{requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;if(loading)return;const dt=paused?0:clamp(raw,.001,.1);
   if(!paused){clock+=dt;acc+=dt;let n=0;while(acc>=1/60&&n<6){tick(1/60);acc-=1/60;n++}if(n==6)acc=0;ease(acc*60);for(const c of cars)pose(c,dt);animate();if(state!='menu')hud()}else ease(acc*60);
   engines(state!='menu'&&!paused&&!document.hidden);

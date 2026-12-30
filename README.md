@@ -38,7 +38,7 @@ There are six paint colours.
 ## Driving
 
 - **Engine:** each car has its own gears and power curve, and the engine sound follows the revs.
-- **Grip:** tarmac, wet tarmac, snow, grass and sand all hold differently. Too much power on a loose surface spins the wheels.
+- **Grip:** tarmac, wet tarmac, snow, grass and sand all hold differently. Too much power on a loose surface spins the wheels. Tyres go light over a crest and grip harder in a dip.
 - **Drifting:** press the drift key while turning, or tap the brake at speed. Steer in to widen the slide and steer against it to straighten up. Tyre smoke and skid marks follow how much the tyres really slip.
 - **Suspension:** the body dives, squats and leans, and each wheel follows the ground under it.
 - **Nitro:** lasts about 2.6 seconds. It refills slowly on its own and much faster while drifting.
@@ -75,4 +75,5 @@ Touch devices get on-screen buttons (one player only). Best times and scores are
 - `index.html`: the game.
 - `cars.js`: the packed car models. It is generated, so do not edit it by hand.
 - `tools/`: the scripts that build `cars.js` from the source model.
+- `tests/`: browser tests. See [tests/README.md](tests/README.md).
 - `CREDITS.md`: credits and licence for the car model (CC BY 4.0).

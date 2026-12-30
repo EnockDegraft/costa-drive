@@ -1,0 +1,39 @@
+# Tests
+
+These open the real game in headless Chromium and drive it. You need Node.js 18 or newer.
+
+## Set up once
+
+```bash
+cd tests
+npm install
+npx playwright install chromium
+```
+
+## Run everything
+
+```bash
+npm test
+```
+
+This takes a minute or two and ends with an error code if anything failed. It runs three browsers at a time. On a smaller machine, use `JOBS=1 npm test`.
+
+## Run one part
+
+| Command | What it checks |
+|---|---|
+| `node maps.js "Palm Coast" Night` | Race, ramps, coins and police chases on a map (all maps if you give no name) |
+| `node adventure.js 1 8` | Plays the given Adventure levels (all 12 if you give none) |
+| `node menus.js` | Menu pages on desktop and phone, starting each mode, and Adventure unlocking |
+| `node split-screen.js` | Two-player controls and all five cameras |
+| `node handling.js` | Launch, corners, drifts, tyre load, nitro and wall recovery for each car |
+| `node frame-rate.js` | Same movement at 30, 60 and 144 frames a second |
+| `npm run layout -- <commit>` | Tracks, ramps, coins and houses have not moved since that commit |
+| `npm run perf` | Prints the drawing load of each quality tier. A report, not a pass or fail |
+
+Screenshots are saved in `tests/shots/`.
+
+## Good to know
+
+- The driving bot is simple, so it can lose a police chase by bad luck. A map passes if the bot escapes at least once, and a chase level gets three tries.
+- Headless Chromium draws without a graphics card. These tests cannot tell you how fast the game runs on a real one.

@@ -1,0 +1,14 @@
+{
+  "name": "costa-drive-tests",
+  "private": true,
+  "description": "Browser tests for Costa Drive",
+  "scripts": {
+    "test": "node run.js",
+    "perf": "node performance.js",
+    "layout": "node compare-layout.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "three": "0.160.0"
+  }
+}
