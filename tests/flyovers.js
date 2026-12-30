@@ -35,6 +35,23 @@ run(async open => {
       return low; }, i);
     check(`${r.name} ${i + 1}: rails keep the car on`, rail > 4, `lowest ${rail.toFixed(1)} m`);
   }
+  // No bouncing. Other obstacles are cleared away first, so that only the flyover can touch the car.
+  const b = await p.evaluate(() => {
+    const c = costa, m = c.s.me, K = c.keys, all = c.movers.splice(0), r = {air: 0, back: 0, hops: 0, up: 0, hits: 0, n: 0, worst: ''};
+    for (const [k, l] of c.cells) c.cells.set(k, l.filter(s => s.under || s.y != null));
+    const go = (name, x, z, y, h, v, T, dk) => { Object.assign(m, {x, z, y, h, vx: Math.sin(h) * v, vz: Math.cos(h) * v, vy: 0, dk, ground: true, nitro: 0, w: 0, dr: 0, ds: 0}); K.up = 1; K.down = K.left = K.right = 0; let hit = false;
+      for (let t = 0; t < T; t++) { const vx = m.vx, vz = m.vz, y0 = m.y; c.tick(1 / 60); const sp = Math.hypot(m.vx, m.vz), back = m.vx * vx + m.vz * vz < 0 ? sp : 0;
+        if (Math.hypot(m.vx - vx, m.vz - vz) > 2.5) hit = true; if (back > r.back) { r.back = back; r.worst = name; } r.up = Math.max(r.up, m.y - y0); if (!m.ground && m.y - c.height(m.x, m.z, m.y) < 3 && m.y - c.land(m.x, m.z) > .2) r.air++; r.n++; }
+      K.up = 0; if (hit) r.hits++; };
+    c.L.over.forEach((d, i) => { const n = d.line.length; for (const k of [1, 2, 3, 5, 7, n - 2, n - 4, n - 6]) { const q = d.line[k];
+      for (const a of [Math.PI / 2, -Math.PI / 2, .5, -.5]) { const h = q.h + a, D = Math.abs(a) > 1 ? 20 : 26, x = q.x - Math.sin(h) * D, z = q.z - Math.cos(h) * D; go(`${d.name} ${i + 1} side ${k} at ${a.toFixed(1)}`, x, z, c.land(x, z), h, 20, 110, false); }
+      for (const a of [.2, -.2, .9, -.9, 1.5]) go(`${d.name} ${i + 1} rail ${k} at ${a}`, q.x, q.z, q.y, q.h + a, 20, 90, true); } });
+    c.movers.push(...all); return r; });
+  check('nothing on a flyover throws the car back', b.back < 1.5, `${b.hits} hits, fastest rebound ${b.back.toFixed(1)} m/s ${b.worst}`);
+  check('nothing on a flyover throws the car up', b.up < .5 && b.air < b.n * .02, `largest step ${b.up.toFixed(2)} m, ${(b.air / b.n * 100).toFixed(1)}% of the time in the air`);
+  // Real time, with the traffic moving: follow it and run into it.
+  const live = await p.evaluate(async () => { const c = costa, m = c.s.me, out = []; for (const e of [0, 3, 6]) { const o = c.movers[e], s = Math.sin(o.a), z = Math.cos(o.a); Object.assign(m, {x: o.x - s * 5, z: o.z - z * 5, y: o.y + .3, h: o.a, vx: s * 22, vz: z * 22, vy: 0, dk: true, ground: true}); c.keys.up = 1; let back = 0, flips = 0, was = 1, near = 99; const T = performance.now(); for (let after = 0; after < 40 && performance.now() - T < 9000;) { if (near < 3.9) after++; await new Promise(requestAnimationFrame); near = Math.min(near, Math.hypot(o.x - m.x, o.z - m.z)); back = Math.min(back, m.vf); const n = m.vf > .5 ? 1 : m.vf < -.5 ? -1 : was; if (n != was) flips++; was = n; } c.keys.up = 0; out.push([+back.toFixed(1), flips, +near.toFixed(1)]); } return out; });
+  check('running into traffic up there does not bounce the car', live.every(([b, f, d]) => b > -2 && f < 3 && d < 3.9), live.map(l => `${l[2]} m apart, ${l[0]} m/s back`).join('; '));
   const q = await open({viewport: {width: 640, height: 360}}, {mode: 'Police chase', track: 'Ghana Road', gq: 'Fast'});
   const chase = await q.evaluate(() => {
     const c = costa, W = a => Math.atan2(Math.sin(a), Math.cos(a)), to = (a, b) => Math.atan2(b.x - a.x, b.z - a.z); c.begin(); for (let t = 0; t < 200; t++) c.tick(1 / 60);

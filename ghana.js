@@ -83,7 +83,7 @@ const layout = ({solid, clear, free2, steep}) => {
   yard.y = max(...[[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]].map(([u, o]) => land(...turn(yard, u * yard.w / 2, o * yard.d / 2)))) + .06;
   inYard = (x, z, m) => { const dx = x - yard.x, dz = z - yard.z; return abs(dx * cos(yard.a) - dz * sin(yard.a)) < yard.w / 2 + m && abs(dx * sin(yard.a) + dz * cos(yard.a)) < yard.d / 2 + m; };
   decks = flyovers(); // the pillars must stand before the houses do
-  for (const d of decks) d.blocks.forEach(b => E.addSolid({x: b[0], z: b[1], r: b[2], under: true}));
+  for (const d of decks) d.blocks.forEach(b => E.addSolid({x: b[0], z: b[1], r: b[2] > 1.4 ? b[2] - 1 : b[2], under: true}));
   const nearDeck = (x, z, m) => overDeck(x, z, m);
   // The statue at Circle gets its open plaza before anyone builds there.
   plaza = null; { const c = PLACES.find(p => p.n == 'KWAME NKRUMAH CIRCLE').i; for (let o = 18; o < 40 && !plaza; o++) for (const d of [0, 4, -4, 8, -8, 12, -12, 16, -16, 22, -22, 28]) for (const e of [1, -1]) { const [x, z, p] = side(c + d, e * o); if (!plaza && clear(x, z, 17) && free2(x, z, 8) && !inYard(x, z, 9) && steep(x, z) < 3 && hypot(x - E.track[0].x, z - E.track[0].z) > 44 && !nearDeck(x, z, 8) && !lane(x, z, 7)) plaza = {x, z, a: faceRoad(p, e)}; } if (plaza) solid(plaza.x, plaza.z, 6.8); }
@@ -170,7 +170,7 @@ const buildDecks = inst => {
   for (const d of decks) {
     E.addDeck(d.line); d.slips.forEach(l => E.addDeck(l));
     // Side rails keep cars on the deck. The blocks under its low ends only stop cars that are not on it.
-    d.line.forEach((p, i) => { if (p.y - land(p.x, p.z) < .7) return; const n = d.line[min(i + 1, d.line.length - 1)], l = hypot(n.x - p.x, n.z - p.z) || 4; for (const e of [-1, 1]) E.addSolid({x: p.x + cos(p.h) * e * (d.w / 2 - .3), z: p.z - sin(p.h) * e * (d.w / 2 - .3), y: p.y, r: .35, nx: -cos(p.h) * e, nz: sin(p.h) * e, l: l / 2 + .8}); });
+    d.line.forEach((p, i) => { const up = p.y - land(p.x, p.z); if (up < .3) return; const n = d.line[min(i + 1, d.line.length - 1)], l = hypot(n.x - p.x, n.z - p.z) || 4; for (const e of [-1, 1]) E.addSolid({x: p.x + cos(p.h) * e * (d.w / 2 - .3), z: p.z - sin(p.h) * e * (d.w / 2 - .3), y: p.y, low: up < 5.2 && roadD(p.x, p.z) > d.w / 2 + 10.5, r: .35, nx: -cos(p.h) * e, nz: sin(p.h) * e, l: l / 2 + .8}); });
     for (const l of d.slips) for (let i = 0; i < l.length - 1; i++) { const a = l[i], b = l[i + 1], v = (p, o, h = 0) => [p.x + cos(p.h) * o, p.y + h, p.z - sin(p.h) * o], join = roadD(b.x, b.z) < 9.5;
       for (const [o0, o1, h, c] of [[-1, 1, 0, dark], ...(join ? [] : [[-.94, -.9, .02, kerb], [.9, .94, .02, kerb]])]) quad(v(b, o0 * b.w / 2, h), v(b, o1 * b.w / 2, h), v(a, o0 * a.w / 2, h), v(a, o1 * a.w / 2, h), c);
       for (const e of [-1, 1]) { const f = (p, k) => v(p, e * (p.w / 2 + k * .7), k ? -.7 : 0); e < 0 ? quad(f(b, 1), f(b, 0), f(a, 1), f(a, 0), side1) : quad(f(b, 0), f(b, 1), f(a, 0), f(a, 1), side1); } }
