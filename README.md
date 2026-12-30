@@ -1,12 +1,24 @@
 # Costa Drive
 
-A 3D arcade car game with two tracks, in one HTML file. Built with [three.js](https://threejs.org/).
+A 3D arcade car game in one HTML file. Built with [three.js](https://threejs.org/).
 
-- **Palm Coast:** a 2.5 km seaside loop past villages, palms and beaches.
-- **Red Canyon:** a 3.3 km desert course with hairpins, stepped mesas and stone arches.
-- **Race:** 1, 3 or 5 laps against five computer drivers, on Easy, Medium or Hard.
-- **Free drive:** explore either map, find 40 coins, hit 8 ramps and score drifts.
-- Three cars, six paint colours, and day, sunset or night.
+## Modes
+
+- **Race:** 1, 3 or 5 laps against computer drivers on Easy, Medium or Hard, or against no rivals at all.
+- **Two players:** split-screen racing on one keyboard, with or without computer drivers.
+- **Free drive:** explore any map, find 40 coins, hit 8 ramps and score drifts.
+- **Police chase:** grab 5 packages, then reach the hideout. More police join after each package. Stop near one for too long and you are busted.
+
+## Maps
+
+| Map | Length | What it is like |
+|---|---|---|
+| Palm Coast | 2.5 km | Seaside loop past villages, palms and beaches |
+| Red Canyon | 3.3 km | Desert hairpins, stepped mesas and stone arches |
+| Frost Ridge | 3 km | Snowy mountain pass with less grip |
+| Harbour City | 3 km | Street circuit between tower blocks, best at night |
+
+There are three cars, six paint colours, and day, sunset or night.
 
 ## Play
 
@@ -14,15 +26,13 @@ Open `index.html` in a browser. There is no build step. You need an internet con
 
 ## Controls
 
-| Action | Key |
-|---|---|
-| Drive | Arrows or WASD |
-| Drift (refills nitro) | Space |
-| Nitro | Shift |
-| Change camera | C |
-| Put the car back on the road | R |
-| Change time of day | T |
-| Sound on/off | M |
-| Pause | P or Esc |
+| Action | One player | Player 1 | Player 2 |
+|---|---|---|---|
+| Drive | Arrows or WASD | WASD | Arrows |
+| Drift (refills nitro) | Space | Space | Enter or / |
+| Nitro | Shift or E | Left Shift or E | Right Shift or . |
+| Put the car back on the road | R | R | Backspace |
 
-Touch devices get on-screen buttons. Best times and scores are saved in the browser, separately for each track.
+C changes the camera, T the time of day, M turns sound on or off, and P or Esc pauses.
+
+Touch devices get on-screen buttons (one player only). Best times and scores are saved in the browser, separately for each map.
