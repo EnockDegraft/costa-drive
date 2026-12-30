@@ -27,7 +27,9 @@ There are three cars, six paint colours, and day, sunset or night.
 
 ## Graphics
 
-Everything is generated in code, apart from the small menu pictures, which are screenshots of the game. **High** has bloom, sharper shadows and thick grass. **Fast** is lighter and is the default on touch devices. Change it on the car page.
+Everything is generated in code, apart from the small menu pictures, which are screenshots of the game. **Auto** (the default) watches the frame rate and lowers the quality until the game runs smoothly. **Fast** starts light, and **High** has bloom, sharper shadows and thick grass. Change it on the car page.
+
+If the game is slow everywhere, check that hardware acceleration is on in the browser settings. The first menu page warns you when it is off.
 
 ## Play
 
