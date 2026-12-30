@@ -1,6 +1,6 @@
 # Costa Drive
 
-A 3D arcade car game in one HTML file. Built with [three.js](https://threejs.org/).
+A 3D arcade car game for the browser. Built with [three.js](https://threejs.org/).
 
 ## Starting a game
 
@@ -23,17 +23,39 @@ The menu is one page per choice: game type, level, city, time of day, then car. 
 | Frost Ridge | 3 km | Snowy mountain pass with less grip |
 | Harbour City | 3 km | Street circuit between tower blocks, best at night |
 
-There are three cars, six paint colours, and day, sunset or night.
+Each map can be driven by day, at sunset or at night. The tarmac turns damp and reflective at night.
+
+## Cars
+
+| Car | Character |
+|---|---|
+| Comet | Balanced coupe. Predictable, easy to place in a corner |
+| Mako | Light, fast and high-revving. Changes gear quickly and slides the most |
+| Badger | Heavy off-roader. Strong at low revs, slower to turn, barely slowed by loose ground |
+
+There are six paint colours.
+
+## Driving
+
+- **Engine:** each car has its own gears and power curve, and the engine sound follows the revs.
+- **Grip:** tarmac, wet tarmac, snow, grass and sand all hold differently. Too much power on a loose surface spins the wheels.
+- **Drifting:** press the drift key while turning, or tap the brake at speed. Steer in to widen the slide and steer against it to straighten up. Tyre smoke and skid marks follow how much the tyres really slip.
+- **Suspension:** the body dives, squats and leans, and each wheel follows the ground under it.
+- **Nitro:** lasts about 2.6 seconds. It refills slowly on its own and much faster while drifting.
+
+## Cameras
+
+Press C, or use **Change camera** on the pause screen: chase, far, close, hood and cockpit. The choice is remembered. In split screen it applies to both players. If the device asks for reduced motion, camera shake, lean and speed effects are turned off.
 
 ## Graphics
 
-Everything is generated in code, apart from the small menu pictures, which are screenshots of the game. **Auto** (the default) watches the frame rate and lowers the quality until the game runs smoothly. **Fast** starts light, and **High** has bloom, sharper shadows and thick grass. Change it on the car page.
+The maps are generated in code. The cars are 3D models, credited below, and the small menu pictures are screenshots of the game. **Auto** (the default) watches the frame rate and lowers the quality until the game runs smoothly. **Fast** starts light, and **High** has bloom, wet-road reflections, soft contact shadows and thick grass. Change it on the car page.
 
 If the game is slow everywhere, check that hardware acceleration is on in the browser settings. The first menu page warns you when it is off.
 
 ## Play
 
-Open `index.html` in a browser. There is no build step. You need an internet connection, because three.js and the font load from a CDN.
+Open `index.html` in a browser, and keep `cars.js` in the same folder. There is no build step. You need an internet connection, because three.js and the font load from a CDN.
 
 ## Controls
 
@@ -47,3 +69,10 @@ Open `index.html` in a browser. There is no build step. You need an internet con
 C changes the camera, T the time of day, M turns sound on or off, and P or Esc pauses.
 
 Touch devices get on-screen buttons (one player only). Best times and scores are saved in the browser, separately for each map.
+
+## Files
+
+- `index.html`: the game.
+- `cars.js`: the packed car models. It is generated, so do not edit it by hand.
+- `tools/`: the scripts that build `cars.js` from the source model.
+- `CREDITS.md`: credits and licence for the car model (CC BY 4.0).
