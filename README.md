@@ -2,11 +2,16 @@
 
 A 3D arcade car game in one HTML file. Built with [three.js](https://threejs.org/).
 
+## Starting a game
+
+The menu is one page per choice: game type, level, city, time of day, then car. Adventure levels already fix the city and time, so they skip those two pages.
+
 ## Modes
 
+- **Adventure:** 12 levels across the four maps, with checkpoint dashes, coin runs, races, timed laps, a stunt show and police chases. Each gives up to three stars, and finishing a level opens the next.
 - **Race:** 1, 3 or 5 laps against computer drivers on Easy, Medium or Hard, or against no rivals at all.
 - **Two players:** split-screen racing on one keyboard, with or without computer drivers.
-- **Free drive:** explore any map, find 40 coins, hit 8 ramps and score drifts.
+- **Free drive:** explore any map, find 40 coins, hit 8 ramps and score drifts. The level sets how much traffic there is.
 - **Police chase:** grab 5 packages, then reach the hideout. More police join after each package. Stop near one for too long and you are busted.
 
 ## Maps
@@ -19,6 +24,10 @@ A 3D arcade car game in one HTML file. Built with [three.js](https://threejs.org
 | Harbour City | 3 km | Street circuit between tower blocks, best at night |
 
 There are three cars, six paint colours, and day, sunset or night.
+
+## Graphics
+
+Everything is generated in code, apart from the small menu pictures, which are screenshots of the game. **High** has bloom, sharper shadows and thick grass. **Fast** is lighter and is the default on touch devices. Change it on the car page.
 
 ## Play
 
