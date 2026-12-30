@@ -1,10 +1,10 @@
-/* Ghana Road: Accra, from Neoplan Station and Kwame Nkrumah Circle to the Pokuase Interchange, and back.
+/* Ghana Road: Accra, from Neoplan Station to Pokuase and back down the N6 to Kwame Nkrumah Circle.
    This file holds everything that belongs to the map: places, roads, buildings, signs, traffic and clean-up.
    index.html registers it beside the other maps and passes in its shared tools (E). Nothing here changes another map.
 
-   About the geography: the places, their order along the road and their rough bearings follow the real city, written down
-   from general knowledge, not from survey data. Distances are squeezed (about 35 km of road becomes 2.5 km) and heights are
-   exaggerated, so this is a likeness of the route and not a street map. Shop and advert names are made up. */
+   About the geography: the route was read by eye from street map views of the real one. The N6 keeps its real shape.
+   About 40 km there and back becomes 2 km, and the outward road is moved further west of the N6 than it really is,
+   because at this scale the two would touch. Heights are exaggerated. Shop and advert names are made up. */
 window.GHANA_ROAD = E => {
 const {T, C, vr, lerp, ss, clamp, wob, at, near, land, roadD, tmp, calm, merge, box, cyl, ico, mesh, std, flat} = E;
 const {sin, cos, PI, abs, min, max, hypot, floor, atan2, sqrt} = Math;
@@ -12,26 +12,27 @@ const pick = a => a[vr() * a.length | 0], M = p => [-p[0], p[1], p[2]]; // the e
 
 /* ---------- places, as [east, north, height] in game metres from the middle of the map ---------- */
 const PLACES = [
-  // North on the N6, the Nsawam Road
-  {n: 'KWAME NKRUMAH CIRCLE', p: [72, -330, 12], kind: 'city'},
-  {n: 'NEOPLAN STATION', p: [30, -255, 12], kind: 'market'},
-  {n: 'CAPRICE', p: [-66, -150, 14], kind: 'market'},
-  {n: 'TESANO', p: [-140, -22, 18], kind: 'suburb'},
-  {n: 'APENKWA', p: [-222, 5, 20], kind: 'market'},
-  {n: 'ACHIMOTA', p: [-300, 72, 22], kind: 'market'},
-  {n: 'DOME', p: [-232, 150, 24], kind: 'suburb'},
-  {n: 'OFANKOR', p: [-305, 228, 26], kind: 'market'},
-  {n: 'POKUASE INTERCHANGE', p: [-182, 338, 31], kind: 'junction'},
-  // Back by Kwabenya, Haatso and Legon, then the Ring Road
-  {n: 'KWABENYA', p: [-12, 130, 34], kind: 'hills'},
-  {n: 'HAATSO', p: [112, 285, 28], kind: 'suburb'},
-  {n: 'LEGON', p: [292, 175, 24], kind: 'campus'},
-  {n: 'AIRPORT CITY', p: [300, -30, 20], kind: 'offices'},
-  {n: '37', p: [202, -132, 17], kind: 'suburb'},
-  {n: 'AKO ADJEI', p: [208, -272, 14], kind: 'city'},
+  // Out by Otublohum Road, Abeka and Lapaz
+  {n: 'NEOPLAN STATION', p: [118, -300, 12], kind: 'market'},
+  {n: 'NORTH INDUSTRIAL AREA', p: [92, -245, 13], kind: 'industry'},
+  {n: 'ABEKA', p: [-15, -185, 15], kind: 'market'},
+  {n: 'LAPAZ', p: [-92, -148, 17], kind: 'market'},
+  {n: 'AKWETEYMAN', p: [-82, -48, 19], kind: 'suburb'},
+  {n: 'NII OKAIMAN', p: [-150, 48, 22], kind: 'suburb'},
+  {n: 'OFANKOR', p: [-212, 145, 26], kind: 'suburb'},
+  {n: 'POKUASE Y JUNCTION', p: [-238, 338, 32], kind: 'market'},
+  // Back by the N6, the Nsawam Road
+  {n: 'POKUASE INTERCHANGE', p: [-162, 298, 31], kind: 'junction'},
+  {n: 'OFANKOR BARRIER', p: [-122, 180, 28], kind: 'market'},
+  {n: 'TAIFA JUNCTION', p: [-9, 102, 25], kind: 'market'},
+  {n: 'DOME', p: [46, 46, 23], kind: 'suburb'},
+  {n: 'ACHIMOTA', p: [122, -62, 20], kind: 'campus'},
+  {n: 'APENKWA', p: [134, -112, 18], kind: 'market'},
+  {n: 'CAPRICE', p: [220, -255, 14], kind: 'market'},
+  {n: 'KWAME NKRUMAH CIRCLE', p: [226, -330, 12], kind: 'city'},
 ];
-const ROAD = [[30, -255, 12], [2, -192, 13], [-66, -150, 14], [-84, -78, 16], [-140, -22, 18], [-222, 5, 20], [-300, 72, 22], [-232, 150, 24], [-305, 228, 26], [-262, 308, 29], [-182, 338, 31], [-108, 295, 33], [-85, 205, 34], [-12, 130, 34], [62, 196, 31], [112, 285, 28], [212, 268, 26], [292, 175, 24], [236, 72, 22], [300, -30, 20], [292, -122, 18], [202, -132, 17], [150, -196, 15], [208, -272, 14], [162, -340, 12], [72, -330, 12]];
-const N1 = [[-222, 5, 20], [-120, 72, 21], [0, 62, 22], [110, 20, 21], [205, -12, 20], [300, -30, 20]]; // the N1, George Walker Bush Highway: the short cut
+const ROAD = [[118, -300, 12], [92, -245, 13], [48, -205, 14], [-15, -185, 15], [-92, -148, 17], [-104, -95, 18], [-82, -48, 19], [-98, 2, 21], [-150, 48, 22], [-168, 98, 24], [-212, 145, 26], [-250, 205, 28], [-270, 272, 31], [-238, 338, 32], [-192, 340, 32], [-162, 298, 31], [-138, 262, 30], [-126, 214, 29], [-122, 180, 28], [-96, 155, 27], [-54, 129, 26], [-9, 102, 25], [24, 80, 24], [46, 46, 23], [66, 14, 22], [100, -34, 21], [122, -62, 20], [134, -112, 18], [160, -172, 16], [192, -212, 15], [220, -255, 14], [226, -330, 12], [178, -372, 12], [128, -352, 12]];
+const N1 = [[134, -112, 18], [82, -106, 18], [-5, -124, 17], [-92, -148, 17]]; // the N1, George Walker Bush Highway: the short cut from Lapaz to Apenkwa
 
 /* ---------- signs ---------- */
 const CELL = {};
@@ -46,8 +47,8 @@ const paint = x => {
   const star = (X, Y, r, c) => { x.fillStyle = c; x.beginPath(); for (let i = 0; i < 10; i++) { const a = i * PI / 5 - PI / 2, q = i & 1 ? r * .4 : r; x.lineTo(X + cos(a) * q, Y + sin(a) * q); } x.fill(); };
   fill('#777');
   SHOPS.forEach(([t, b, c], i) => put('s' + i, i % 2 * 512, (i >> 1) * 80, 512, 80, () => { fill(b); tx(t, 256, 43, 50, c, 480); }));
-  [['Tesano, Achimota', 'N6 Nsawam Road'], ['Ofankor, Pokuase', 'N6 to Kumasi'], ['Haatso, Legon', 'Kwabenya Road'], ['Airport, Circle', 'Ring Road Central']].forEach(([a, b], i) => put('g' + i, i % 2 * 512, 320 + (i >> 1) * 128, 512, 128, () => { fill('#0b5a3c'); x.strokeStyle = '#e9efe9'; x.lineWidth = 4; x.strokeRect(6, 6, 500, 116); tx(a, 215, 44, 42, '#fff', 330, '600'); tx(b, 215, 90, 30, '#d9ebe0', 330, '500'); x.fillStyle = '#fff'; x.beginPath(); for (const p of [[440, 24], [480, 68], [454, 68], [454, 104], [426, 104], [426, 68], [400, 68]]) x.lineTo(...p); x.fill(); }));
-  [...PLACES.map(p => p.n), 'NYAME ADOM'].forEach((t, i) => put('p' + i, i % 4 * 256, 576 + (i >> 2) * 64, 256, 64, () => { fill('#f3f1e8'); x.fillStyle = '#0b5a3c'; x.fillRect(5, 5, 246, 54); tx(t, 128, 34, 34, '#fff', 226, '600'); }));
+  [['Abeka, Lapaz', 'N1 Bush Highway'], ['Ofankor, Pokuase', 'N6 to Kumasi'], ['Taifa, Achimota', 'N6 Nsawam Road'], ['Caprice, Circle', 'Ring Road Central']].forEach(([a, b], i) => put('g' + i, i % 2 * 512, 320 + (i >> 1) * 128, 512, 128, () => { fill('#0b5a3c'); x.strokeStyle = '#e9efe9'; x.lineWidth = 4; x.strokeRect(6, 6, 500, 116); tx(a, 215, 44, 42, '#fff', 330, '600'); tx(b, 215, 90, 30, '#d9ebe0', 330, '500'); x.fillStyle = '#fff'; x.beginPath(); for (const p of [[440, 24], [480, 68], [454, 68], [454, 104], [426, 104], [426, 68], [400, 68]]) x.lineTo(...p); x.fill(); }));
+  PLACES.map(p => p.n).forEach((t, i) => put('p' + i, i % 4 * 256, 576 + (i >> 2) * 64, 256, 64, () => { fill('#f3f1e8'); x.fillStyle = '#0b5a3c'; x.fillRect(5, 5, 246, 54); tx(t, 128, 34, 34, '#fff', 226, '600'); }));
   put('ad0', 0, 832, 512, 256, (w, h) => { ['#c8202f', '#f7c619', '#0c6b3f'].forEach((c, i) => { x.fillStyle = c; x.fillRect(0, i * h / 3, w, h / 3 + 1); }); star(256, 128, 44, '#111'); tx('AKWAABA', 256, 44, 74, '#fff'); tx('Welcome to Accra', 256, 214, 46, '#fff', 480, '600'); });
   put('ad1', 512, 832, 512, 256, (w, h) => { const c = ['#f0a818', '#0c6b3f', '#b3202a', '#15181a']; for (let j = 0; j < 8; j++) for (let i = 0; i < 16; i++) { x.fillStyle = c[(i * 3 + j * 5 + (i & j)) % 4]; x.fillRect(i * 32, j * 32, 32, 32); x.fillStyle = c[(i + j) % 4]; (i + j) & 1 ? x.fillRect(i * 32, j * 32 + 12, 32, 8) : x.fillRect(i * 32 + 12, j * 32, 8, 32); } x.fillStyle = '#15181a'; x.fillRect(40, 66, 432, 124); tx('KENTE HOUSE', 256, 112, 62, '#f7c619', 410); tx('Cloth for every occasion', 256, 162, 32, '#fff', 410, '500'); });
   put('ad2', 0, 1088, 512, 256, (w, h) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#ff8a1c'); g.addColorStop(1, '#c81e4a'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#ffe14a'; x.beginPath(); x.arc(420, 80, 54, 0, 7); x.fill(); tx('SOBOLO', 190, 92, 88, '#fff', 340); tx('Cold. Red. Refreshing.', 230, 178, 40, '#ffe9c2', 420, '600'); });
@@ -72,7 +73,7 @@ const lane = (x, z, m) => E.ramps.some(r => { const dx = x - r.x, dz = z - r.z, 
 /* ---------- buildings, placed before the coins so that coins keep clear of them ---------- */
 const KINDS = { // width, depth and distance from the road centre to the front wall
   shop: [12, 10, 16.5], row: [14, 8, 16], frame: [10, 9, 17], office: [16, 14, 19], glass: [15, 15, 22], house: [11, 9, 20], hall: [24, 10, 24], market: [9, 6, 14.5]};
-const MIX = {city: ['office', 'shop', 'shop', 'row', 'office', 'frame'], market: ['row', 'shop', 'market', 'shop', 'row', 'frame', 'market'], suburb: ['house', 'shop', 'house', 'row', 'frame', 'house'], junction: ['row', 'house', 'frame'], hills: ['house', 'house', 'frame', 'house', 'row'], campus: ['hall', 'hall', 'house'], offices: ['glass', 'office', 'glass', 'hall']};
+const MIX = {city: ['office', 'shop', 'shop', 'row', 'office', 'frame'], market: ['row', 'shop', 'market', 'shop', 'row', 'frame', 'market'], suburb: ['house', 'shop', 'house', 'row', 'frame', 'house'], junction: ['row', 'house', 'frame'], hills: ['house', 'house', 'frame', 'house', 'row'], campus: ['hall', 'hall', 'house'], industry: ['office', 'row', 'hall', 'frame', 'row']};
 let B, yard, plaza, decks, inYard;
 const layout = ({solid, clear, free2, steep}) => {
   PLACES.forEach(p => { const q = M(p.p); p.i = near(E.track, q[0], q[1])[1]; });
@@ -85,7 +86,7 @@ const layout = ({solid, clear, free2, steep}) => {
   for (const d of decks) d.blocks.forEach(b => solid(b[0], b[1], b[2]));
   const nearDeck = (x, z, m) => decks.some(d => d.line.some(p => hypot(p.x - x, p.z - z) < m + d.w / 2));
   // The statue at Circle gets its open plaza before anyone builds there.
-  plaza = null; { const c = PLACES[0].i; for (let o = 18; o < 40 && !plaza; o++) for (const d of [0, 4, -4, 8, -8, 12, -12, 16, -16, 22, -22, 28]) for (const e of [1, -1]) { const [x, z, p] = side(c + d, e * o); if (!plaza && clear(x, z, 17) && free2(x, z, 8) && !inYard(x, z, 9) && steep(x, z) < 3 && hypot(x - E.track[0].x, z - E.track[0].z) > 44 && !nearDeck(x, z, 8) && !lane(x, z, 7)) plaza = {x, z, a: faceRoad(p, e)}; } if (plaza) solid(plaza.x, plaza.z, 6.8); }
+  plaza = null; { const c = PLACES.find(p => p.n == 'KWAME NKRUMAH CIRCLE').i; for (let o = 18; o < 40 && !plaza; o++) for (const d of [0, 4, -4, 8, -8, 12, -12, 16, -16, 22, -22, 28]) for (const e of [1, -1]) { const [x, z, p] = side(c + d, e * o); if (!plaza && clear(x, z, 17) && free2(x, z, 8) && !inYard(x, z, 9) && steep(x, z) < 3 && hypot(x - E.track[0].x, z - E.track[0].z) > 44 && !nearDeck(x, z, 8) && !lane(x, z, 7)) plaza = {x, z, a: faceRoad(p, e)}; } if (plaza) solid(plaza.x, plaza.z, 6.8); }
   const put = (k, x, z, a, gap) => {
     const [w, d] = KINDS[k], q = {x, z, a}, cs = [[-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0], [-1, 1], [0, 1], [1, 1]].map(([u, o]) => turn(q, u * w / 2, o * d / 2)), hs = cs.map(c => land(...c));
     if (hypot(x, z) > 432 || plaza && hypot(x - plaza.x, z - plaza.z) < hypot(w, d) / 2 + 9 || cs.some(([a, b]) => !clear(a, b, gap) || inYard(a, b, 5) || !free2(a, b, .4) || hypot(a - E.track[0].x, b - E.track[0].z) < 42) || max(...hs) - min(...hs) > 3.2 || nearDeck(x, z, hypot(w, d) / 2 + 1) || lane(x, z, hypot(w, d) / 2)) return false;
@@ -96,7 +97,7 @@ const layout = ({solid, clear, free2, steep}) => {
   // Street fronts: walk along each side of the road and fit one building after another.
   for (const sd of [-1, 1]) for (let i = 6, n = 0; i < E.TN - 6;) { const kd = kindAt(i), mix = MIX[kd.kind], k = mix[(n + (vr() * 2 | 0)) % mix.length], [w, d, o] = KINDS[k], [x, z, p] = side(i, sd * (o + d / 2 + vr() * 2)); n++; i += put(k, x, z, faceRoad(p, sd), o - 3) && vr() < .86 ? Math.ceil((w + 1.2) / 3) + (kd.kind == 'campus' ? 4 : 0) : 2; }
   // The neighbourhoods behind them.
-  for (let n = 0, m = 0; n < 9000 && m < 400; n++) { const x = (vr() - .5) * 850, z = (vr() - .5) * 850, [d, i] = near(E.track, x, z), kd = kindAt(i).kind; if (d < 33 || wob(x * 1.4 + 20, z * 1.4) < (kd == 'campus' ? .35 : -.45)) continue; if (put(kd == 'campus' ? 'hall' : kd == 'offices' && vr() < .4 ? 'office' : vr() < .72 ? 'house' : vr() < .5 ? 'shop' : 'frame', x, z, at(i).h + (vr() < .5 ? 0 : PI / 2) + (vr() - .5) * .2, 14)) m++; }
+  for (let n = 0, m = 0; n < 9000 && m < 400; n++) { const x = (vr() - .5) * 850, z = (vr() - .5) * 850, [d, i] = near(E.track, x, z), kd = kindAt(i).kind; if (d < 33 || wob(x * 1.4 + 20, z * 1.4) < (kd == 'campus' ? .35 : -.45)) continue; if (put(kd == 'campus' ? 'hall' : kd == 'city' && vr() < .4 ? 'office' : vr() < .72 ? 'house' : vr() < .5 ? 'shop' : 'frame', x, z, at(i).h + (vr() < .5 ? 0 : PI / 2) + (vr() - .5) * .2, 14)) m++; }
   // The station's gate and walls, then the coaches and minibuses waiting inside.
   for (const e of [-9, 9]) solid(...turn(yard, e, yard.d / 2), .7); for (let u = 12; u < yard.w / 2; u += 2) for (const e of [-1, 1]) solid(...turn(yard, e * u, yard.d / 2), .9); for (let u = -yard.w / 2; u <= yard.w / 2; u += 3) solid(...turn(yard, u, -yard.d / 2), 1.4);
   yard.bus = []; yard.tro = [];
@@ -115,14 +116,15 @@ const flyovers = () => {
     // Never let a deck come down onto the racing road.
     if (line.some(p => roadD(p.x, p.z) < w / 2 + 9.5 && p.y - land(p.x, p.z) < 6.4)) return false;
     if (E.ramps.some(r => line.some(p => p.y - r.y < 13 && hypot(p.x - r.x - r.s * 25, p.z - r.z - r.c * 25) < 24 + w / 2))) return false;
+    if (line.some(p => inYard(p.x, p.z, w / 2 + 2))) return false;
     if (blocks.some(b => lane(b[0], b[1], b[2]))) return false;
     out.push({line, w, blocks, pillars, name}); return true; };
   // Straight across the road at point p: up from the ground, over at height h, and down again.
   // If a jump ramp or the road is in the way, try it at another angle.
   const over = (p, h, turnBy, len, w, name, bend = 0) => [0, .15, -.15, .3, -.3, .45, -.45, .6, -.6, .75, -.75].some(t => { const a = p.h + PI / 2 + turnBy + t, P = []; for (let k = -5; k <= 5; k++) { const u = k / 5, x = p.x + sin(a) * u * len + cos(a) * bend * (1 - u * u), z = p.z + cos(a) * u * len - sin(a) * bend * (1 - u * u), g = land(x, z); P.push([x, z, lerp(p.y + h, g + .4, ss(.45, 1, abs(u)))]); } return deck(P, w, name); });
-  over(c('KWAME NKRUMAH CIRCLE'), 8, .1, 118, 11, 'circle'); over(c('KWAME NKRUMAH CIRCLE'), 14.5, -.62, 135, 8, 'circle', 14);
-  over(c('APENKWA'), 8, .12, 110, 12, 'apenkwa');
-  over(c('AKO ADJEI'), 8, -.1, 105, 10, 'ako');
+  over(c('KWAME NKRUMAH CIRCLE'), 8, .1, 88, 11, 'circle'); over(c('KWAME NKRUMAH CIRCLE'), 14.5, -.62, 112, 8, 'circle', 10);
+  over(c('APENKWA'), 8, .5, 82, 12, 'apenkwa');
+  over(c('ACHIMOTA'), 8, -.1, 80, 10, 'achimota');
   // Pokuase: four levels, counting the road you drive on.
   over(c('POKUASE INTERCHANGE'), 8, 0, 128, 12, 'pokuase'); over(c('POKUASE INTERCHANGE'), 14.5, .72, 140, 8, 'pokuase', 16); over(c('POKUASE INTERCHANGE'), 21, -.75, 150, 8, 'pokuase', -16);
   return out;
@@ -160,7 +162,7 @@ const build = k => {
   L.signs ??= [];
   buildDecks(inst);
   const by = n => PLACES.find(p => p.n == n), mid = n => { const p = at(by(n).i); return {x: p.x, z: p.z, y: p.y, a: p.h}; };
-  L.decks = decks.map(d => d.name); view.station = {...yard}; view.circle = mid('KWAME NKRUMAH CIRCLE'); view.pokuase = mid('POKUASE INTERCHANGE'); view.apenkwa = mid('APENKWA'); view.legon = B.hall[0]; view.airport = mid('AIRPORT CITY'); view.shops = B.shop[2]; view.market = mid('CAPRICE');
+  L.decks = decks.map(d => d.name); view.station = {...yard}; view.circle = mid('KWAME NKRUMAH CIRCLE'); view.pokuase = mid('POKUASE INTERCHANGE'); view.apenkwa = mid('APENKWA'); view.campus = B.hall[0]; view.achimota = mid('ACHIMOTA'); view.lapaz = mid('LAPAZ'); view.shops = B.shop[2]; view.market = mid('ABEKA');
   const glow = (p, o, c, w = .2) => { const [x, z] = turn(p, 0, o - 8); L.signs.push({x, z, a: p.a, c, w}); };
   const board = (l, k, u, o, y) => l.forEach(p => { const [x, z] = turn(p, u, o + .1), [q, r] = turn(p, u, o); faces.push([sign('s' + p.n, 6.4 * k, k), '#fff', x, p.y + y, z, 0, p.a]); backs.push({x: q, z: r, y: p.y + y, a: p.a, s: k}); });
 
@@ -182,7 +184,7 @@ const build = k => {
   inst(merge([[box(11, 3.7, 9), '#ffffff', 0, 1.8, 0], [box(3.4, .2, 2.2), '#ffffff', 0, 3, 5.4], ...[-1.5, 1.5].map(x => [cyl(.13, .13, 3, 8), '#ffffff', x, 1.5, 6.3])]), E.wallM, B.house);
   inst(merge([[new T.ConeGeometry(8.6, 2.5, 4, 1).rotateY(PI / 4).scale(1.03, 1, .87), '#ffffff', 0, 4.85, 0]]), flat, B.house.map((p, i) => ({...p, c: ['#8a3f2c', '#9aa0a2', '#9c5f38', '#4f7490', '#6f7a58', '#a8492f'][i % 6]})), true, 1e9);
   inst(merge([...[-1, 1].flatMap(e => [[box(1.5, 1.4, .1), '#1a2226', e * 3.4, 2, 4.52], [box(1.7, .1, .16), '#efe9da', e * 3.4, 1.24, 4.55], ...[-.45, 0, .45].map(x => [box(.05, 1.4, .08), '#d8d2c4', e * 3.4 + x, 2, 4.58])]), [box(1.1, 2.3, .1), '#5d3a26', 0, 1.25, 4.52], ...poly(6.4, .1, -2), [box(4.6, 1.9, .2), '#cdb894', -3.4, .8, 7.6], [box(3, 1.9, .2), '#cdb894', 4.2, .8, 7.6], [box(1.9, 2, .1), '#2f5d4a', 1.2, .9, 7.6], [box(.2, 1.9, 6), '#cdb894', -5.7, .8, 4.6]]), flat, plain(B.house), true, 420);
-  // White halls with red tile roofs, as on the Legon campus.
+  // White halls with red tile roofs, as at Achimota.
   inst(facade(24, 7, 10, .5), E.towerMs[0], B.hall.map(p => ({...p, c: '#fbf8ef'}))); inst(gable(24, 3.6, 10, .9).translate(0, 7, 0), E.tileM, B.hall.map(p => ({...p, c: '#b0533a'}))); inst(merge([[box(26, .4, 13), '#c9c2b2', 0, .1, 1], ...[...Array(9)].map((_, i) => [box(.5, 6.9, .5), '#f4f0e4', -11.5 + i * 2.87, 3.5, 6.8]), [box(24, .35, 2.4), '#f4f0e4', 0, 7, 5.9]]), flat, plain(B.hall));
   // Open market sheds.
   inst(merge([...[-1, 1].flatMap(x => [-1, 1].map(z => [cyl(.08, .08, 2.9, 6), '#6b4a34', x * 4.2, 1.4, z * 2.7])), [box(9.4, .08, 3.6), '#8f9698', 0, 3.1, -1.6, -.18], [box(9.4, .08, 3.6), '#a3683c', 0, 3.1, 1.6, .18], ...[-3, 0, 3].flatMap((x, i) => [[box(2.5, .85, 1.2), '#8a6a44', x, .5, 1.4], ...[-.8, -.27, .27, .8].map((q, j) => [ico(.24, 1), ['#d8402c', '#e8a020', '#4c8a3a', '#e6d04a', '#8a3a6a'][(i * 2 + j) % 5], x + q, 1.05, 1.4]), [box(2.3, .8, 1), '#7a5a3a', x, .5, -1.3]])]), flat, plain(B.market), true, 420);
@@ -199,13 +201,12 @@ const build = k => {
 
   // The statue at Circle: a plinth, a ring of fountains and a robed figure with one arm raised.
   { if (plaza) { const {x, z} = plaza, y = land(x, z), m = mesh(merge([[cyl(7, 7.3, .7, 30), '#d8d0be', 0, .2, 0], [cyl(6.3, 6.3, .1, 30), '#3f8f9a', 0, .56, 0], [cyl(2.6, 3, 1.6, 20), '#cfc6b2', 0, 1.1, 0], [box(2.2, 3, 2.2), '#8d8478', 0, 3.2, 0], [cyl(.42, .72, 2.4, 12), '#8a6a34', 0, 5.8, 0], [box(1, .9, .55), '#8a6a34', 0, 7.1, 0], [ico(.3, 2), '#7a5a2c', 0, 7.95, 0], [cyl(.12, .13, 1.3, 8), '#7a5a2c', .62, 7.9, .3, .5, 0, -.35], [cyl(.12, .13, 1.1, 8), '#7a5a2c', -.6, 6.8, .1, 0, 0, -.2], ...[...Array(8)].map((_, i) => [cyl(.03, .16, 1.7, 6), '#cfe6ea', cos(i * PI / 4) * 4.6, 1.3, sin(i * PI / 4) * 4.6])]), flat, true, x, y, z); m.rotation.y = plaza.a; view.statue = {x, z, y: y + 2, a: m.rotation.y}; L.signs.push({x, z: z - 11, a: 0, c: '#ffe9c4', w: .5}); } }
-  // Airport City: a control tower. Legon: a clock tower.
+  // Achimota: a clock tower among the school's white halls.
   const tower = (name, r, parts, lit, key) => { const i = by(name).i; for (let o = 26; o < 90; o += 3) for (const e of [1, -1]) for (let d = -30; d <= 30; d += 6) { const [x, z, p] = side(i + d, e * o); if (!ok(x, z, r, 14) || steep(x, z) > 4) continue; const y = land(x, z) - .2, a = faceRoad(p, e), m = mesh(merge(parts), flat, true, x, y, z), l = mesh(merge(lit), E.winM, false, x, y, z); m.rotation.y = l.rotation.y = a; solid(x, z, r - .6); view[key] = {x, z, y: y + 6, a}; return; } };
-  tower('AIRPORT CITY', 5, [[box(8, 4, 8), '#e4e0d4', 0, 2, 0], [cyl(1.9, 2.4, 26, 18), '#ece8dc', 0, 15, 0], [cyl(4.4, 2.6, 2, 18), '#ece8dc', 0, 28.6, 0], [cyl(4.7, 4.7, .5, 18), '#c8372c', 0, 33, 0], [cyl(3.8, 3.8, .8, 18), '#ece8dc', 0, 33.6, 0], [cyl(.08, .12, 6, 6), '#c8372c', 0, 37, 0]], [[cyl(4.5, 4.1, 3, 18), '#fff', 0, 31.2, 0]], 'tower');
-  tower('LEGON', 4.4, [[box(7, 17, 7), '#fbf8ef', 0, 8.4, 0], [box(7.6, .5, 7.6), '#e4ddca', 0, 17, 0], [box(5, 4.4, 5), '#fbf8ef', 0, 19.4, 0], [new T.ConeGeometry(4.4, 3.4, 4).rotateY(PI / 4), '#b0533a', 0, 23.3, 0], ...[0, 1, 2, 3].map(i => [cyl(1.3, 1.3, .1, 20), '#efe9da', sin(i * PI / 2) * 2.55, 19.6, cos(i * PI / 2) * 2.55, i & 1 ? 0 : PI / 2, 0, i & 1 ? PI / 2 : 0])], [[box(1.4, 3, .1), '#fff', 0, 10, 3.5], [box(1.4, 3, .1), '#fff', 0, 5, 3.5]], 'clock');
+  tower('ACHIMOTA', 4.4, [[box(7, 17, 7), '#fbf8ef', 0, 8.4, 0], [box(7.6, .5, 7.6), '#e4ddca', 0, 17, 0], [box(5, 4.4, 5), '#fbf8ef', 0, 19.4, 0], [new T.ConeGeometry(4.4, 3.4, 4).rotateY(PI / 4), '#b0533a', 0, 23.3, 0], ...[0, 1, 2, 3].map(i => [cyl(1.3, 1.3, .1, 20), '#efe9da', sin(i * PI / 2) * 2.55, 19.6, cos(i * PI / 2) * 2.55, i & 1 ? 0 : PI / 2, 0, i & 1 ? PI / 2 : 0])], [[box(1.4, 3, .1), '#fff', 0, 10, 3.5], [box(1.4, 3, .1), '#fff', 0, 5, 3.5]], 'clock');
 
   // Footbridges with stairs: people cross the N6 on these.
-  { const want = ['CAPRICE', 'ACHIMOTA', 'OFANKOR'], fb = []; for (const n of want) for (let d = 4; d < 60; d++) { const i = by(n).i + d, p = at(i), A = side(i, 13), Z = side(i, -13), feet = [-13, 13].flatMap(u => [4, 7.2].map(o => turn({x: p.x, z: p.z, a: p.h}, u, o))); if (abs(p.k) > .006 || !feet.every(q => ok(q[0], q[1], 1.1, 10.6)) || ![A, Z].every(q => ok(q[0], q[1], 1.4, 11.4) && abs(land(q[0], q[1]) - p.y) < 1.6) || decks.some(q => q.line.some(r => hypot(r.x - p.x, r.z - p.z) < 26))) continue; fb.push({x: p.x, z: p.z, y: p.y, a: p.h}); for (const q of [A, Z, ...feet]) solid(q[0], q[1], 1.1); view.footbridge ??= fb[0]; break; }
+  { const want = ['CAPRICE', 'TAIFA JUNCTION', 'OFANKOR BARRIER', 'LAPAZ', 'DOME'], fb = []; for (const n of want) for (let d = 4; d < 60; d++) { const i = by(n).i + d, p = at(i), A = side(i, 13), Z = side(i, -13), feet = [-13, 13].flatMap(u => [4, 7.2].map(o => turn({x: p.x, z: p.z, a: p.h}, u, o))); if (abs(p.k) > .006 || !feet.every(q => ok(q[0], q[1], 1.1, 10.6)) || ![A, Z].every(q => ok(q[0], q[1], 1.4, 11.4) && abs(land(q[0], q[1]) - p.y) < 1.6) || decks.some(q => q.line.some(r => hypot(r.x - p.x, r.z - p.z) < 26))) continue; fb.push({x: p.x, z: p.z, y: p.y, a: p.h}); for (const q of [A, Z, ...feet]) solid(q[0], q[1], 1.1); view.footbridge ??= fb[0]; break; }
     inst(merge([[box(28, .35, 2.2), '#c9c4b6', 0, 6.5, 0], ...[-1, 1].flatMap(e => [[box(28, .08, .08), '#2f7f5a', 0, 7.75, e * 1.05], [box(28, .08, .08), '#2f7f5a', 0, 7.2, e * 1.05], [box(28, .1, .14), '#f2b90c', 0, 6.72, e * 1.1]]), ...[...Array(15)].flatMap((_, i) => [-1, 1].map(e => [box(.07, 1.2, .07), '#2f7f5a', -14 + i * 2, 7.2, e * 1.05])), ...[-13, 13].flatMap(x => [[box(1, 6.6, 1.4), '#b3aea2', x, 3.1, 0], [box(1.8, .28, 9.4), '#c9c4b6', x, 3.3, 4.6, .76], ...[-.87, .87].flatMap(e => [[box(.07, .08, 9.4), '#2f7f5a', x + e, 4.55, 4.7, .76], ...[0, 1, 2, 3, 4].map(i => [box(.06, 1.1, .06), '#2f7f5a', x + e, 6.5 - i * 1.42, 1.9 + i * 1.5])]), ...[...Array(14)].map((_, i) => [box(1.7, .1, .34), '#a9a498', x, 6.35 - i * .46, 1.4 + i * .485])])]), flat, fb); }
   // Place name boards, each at its own place on the road.
   const boards = []; PLACES.forEach((q, n) => { for (let d = 0; d < 26; d++) { const [x, z, p] = side(q.i - 10 + d, -11.8); if (!ok(x, z, .4, 9.6)) continue; const b = {x, z, y: land(x, z), a: p.h + PI}, [u, v] = turn(b, 0, .07); faces.push([sign('p' + n, 4.4, 1.1), '#fff', u, b.y + 2.9, v, 0, b.a]); boards.push(b); solid(x, z, .4); q.board = 1; break; } });
@@ -213,7 +214,7 @@ const build = k => {
   inst(merge([[box(6.5, 1.1, .12), '#2b2f31', 0, 0, 0]]), flat, backs, false, 300);
 
   // Street trade: painted kiosks, food stalls under umbrellas, and people.
-  const kio = [], umb = [[], [], []], men = [], women = [], load = [], goat = [], busy = i => ({market: 1, city: .85, junction: .5, suburb: .45, hills: .25, campus: .12, offices: .2})[kindAt(i).kind];
+  const kio = [], umb = [[], [], []], men = [], women = [], load = [], goat = [], busy = i => ({market: 1, city: .85, junction: .5, suburb: .45, hills: .25, campus: .2, industry: .4})[kindAt(i).kind];
   roadway(5, 12.4, 16, ({x, z, a, j}) => { if (vr() > busy(j) || kio.length > 46 || !ok(x, z, 1.8, 10.4) || steep(x, z) > 1.8) return false; const p = {x, z, y: land(x, z), a, n: vr() * 8 | 0, c: pick(['#f2b90c', '#d8382c', '#2f7fa8', '#2f8a5a', '#e07a2c'])}; kio.push(p); solid(x, z, 1.7); if (kio.length % 2) glow(p, 3, '#ffd9a0', .22); }, 2);
   inst(merge([[box(3.6, 2.5, 2.3), '#ffffff', 0, 1.35, 0], [box(3.8, .14, 2.5), '#c9ccc8', 0, 2.65, 0]]), flat, kio, true, 380); inst(merge([[box(2.7, 1.1, .1), '#14181a', 0, 1.65, 1.16], [box(2.8, .08, 1), '#e6e4dc', 0, 2.4, 1.6, .5], [box(2.8, .1, .5), '#8a6a44', 0, 1.06, 1.35], ...[-.9, -.3, .3, .9].map((x, i) => [box(.3, .3, .2), ['#e8b020', '#d8402c', '#3f86b8', '#4c8a3a'][i], x, 1.28, 1.3])]), flat, plain(kio), true, 220);
   kio.forEach(p => { const [x, z] = turn(p, 0, 1.21); faces.push([sign('s' + p.n, 3.3, .5), '#fff', x, p.y + 2.42, z, 0, p.a]); });
@@ -246,24 +247,24 @@ const build = k => {
 
 /* ---------- the entry, in the same form as the other maps ---------- */
 return {
-  d: '2.5 km through Accra, Circle to Pokuase and back', key: 'ghana.', peak: M([20, 150, 0]), top: 62, dust: '#b0693f', arch: [],
-  seed: 11, inland: 10, hills: 150, grass: .3, bush: 330, apron: 40, flame: 9, wind: .7, wet: {Day: 0, Sunset: .08, Night: .4}, kerb: ['#e4e0d4', '#1d1f20'], road: {rs: [0, .55], dirt: '#a0603a'},
+  d: 'Accra: Neoplan to Pokuase, back down the N6', key: 'ghana.n6.', peak: M([165, 175, 0]), top: 62, dust: '#b0693f', arch: [],
+  seed: 27, inland: 10, hills: 150, grass: .3, bush: 330, apron: 40, flame: 9, wind: .7, wet: {Day: 0, Sunset: .08, Night: .4}, kerb: ['#e4e0d4', '#1d1f20'], road: {rs: [0, .55], dirt: '#a0603a'},
   mood: {
     Day: {top: ['#2f74ba', .9], hor: ['#dccfb6', 1.03], sun: '#fff0d2', si: 4.7, gc: ['#9c6a44', .6], air: [.0013, .017, .4], drift: .1, shade: .45},
     Sunset: {top: ['#4a4f8c', .8], hor: ['#ee9a5c', 1], gc: ['#8a4c34', .55], air: [.0016, .018, .65], drift: .12},
     Night: {hor: ['#2c3048', .38], air: [.0019, .03, .12], glow: 3.6}},
   col: {sand: '#b98a5c', wet: '#7a5a3c', g1: '#a39258', g2: '#84804a', rock: '#8a7460', dirt: '#ab6a42', edge: '#9c5f3c', tuft: '#a8a04e'},
   pts: ROAD.map(M), spur: N1.map(M),
-  land(x, z) { const e = -x, n = z, g = (a, b, h, w) => h * Math.exp(-(((e - a) ** 2 + (n - b) ** 2) / w ** 2)); return 13 + wob(x, z) * 2.6 + 17 * ss(-120, 260, n) + g(20, 150, 30, 60) + g(60, 330, 26, 70) + g(-150, 215, 9, 50); }, // flat by the sea, hilly to the north
+  land(x, z) { const e = -x, n = z, g = (a, b, h, w) => h * Math.exp(-(((e - a) ** 2 + (n - b) ** 2) / w ** 2)); return 13 + wob(x, z) * 2.6 + 17 * ss(-120, 260, n) + g(165, 175, 30, 60) + g(40, 335, 26, 70); }, // flat by the sea, hilly to the north
   blend: () => [13, 58],
-  plant: (x, z, y, q) => { const forest = hypot(-x + 165, z - 100) < 62; return inYard(x, z, 4) ? 0 : q < (forest ? .8 : wob(x * 1.6 + 40, z * 1.6) > .1 ? .3 : .1) ? 'tree' : q > .955 ? 'palm' : q > .94 ? 'rock' : 0; }, // Achimota keeps its forest
+  plant: (x, z, y, q) => { const forest = hypot(-x - 225, z + 50) < 66; return inYard(x, z, 4) ? 0 : q < (forest ? .8 : wob(x * 1.6 + 40, z * 1.6) > .1 ? .3 : .1) ? 'tree' : q > .955 ? 'palm' : q > .94 ? 'rock' : 0; }, // Achimota Forest, east of the N6
   layout, build,
   signs({ads, gan, limit, inst}) {
     signT = new T.CanvasTexture(E.paint2d(1024, 2048, paint)); signT.colorSpace = T.SRGBColorSpace; signT.anisotropy = 8;
     signM = new T.MeshStandardMaterial({map: signT, vertexColors: true, emissiveMap: signT, emissive: '#ffffff', emissiveIntensity: 0, roughness: .55}); own = [signT, signM];
     ads.forEach((l, i) => { inst(merge([[sign('ad' + i, 9, 4.5), '#fff', 0, 6.6, .22], [sign('ad' + (i + 1) % 4, 9, 4.5), '#fff', 0, 6.6, -.22, 0, PI]]), signM, l, false); inst(merge([[box(9.4, 4.9, .36), '#2b3033', 0, 6.6, 0], [box(.4, 4.6, .4), '#5b6266', -2.6, 2.1, 0], [box(.4, 4.6, .4), '#5b6266', 2.6, 2.1, 0]]), flat, l); });
     inst(merge([[sign('limit', 1.15, 1.15), '#fff', 0, 2.45, .05], [box(1.2, 1.2, .05), '#6f7679', 0, 2.45, 0], [cyl(.045, .045, 2.9, 8), '#7d8487', 0, 1.3, -.06]]), signM, limit, true, 300);
-    gan.forEach(p => { const i = near(E.track, p.x, p.z)[1], b = n => PLACES[n].i, g = i < b(4) ? 0 : i < b(8) ? 1 : i < b(11) ? 2 : 3; inst(merge([[sign('g' + g, 8.4, 2.1), '#fff', 3.4, 7.1, .36], [sign('p' + min(PLACES.findIndex(q => q.i > i) + 15, 29) % 15, 6, 1.5), '#fff', -5, 7.1, .36]]), signM, [p], false); });
+    gan.forEach(p => { const i = near(E.track, p.x, p.z)[1], b = n => PLACES[n].i, g = i < b(3) ? 0 : i < b(8) ? 1 : i < b(12) ? 2 : 3; inst(merge([[sign('g' + g, 8.4, 2.1), '#fff', 3.4, 7.1, .36], [sign('p' + max(PLACES.findIndex(q => q.i > i), 0), 6, 1.5), '#fff', -5, 7.1, .36]]), signM, [p], false); });
   },
   light(d) { if (signM) signM.emissiveIntensity = d.st > .5 ? 1.1 : d.win ? .5 : 0; },
   dispose() { own.forEach(o => o.dispose()); own = []; signM = signT = null; B = yard = plaza = decks = null; },
