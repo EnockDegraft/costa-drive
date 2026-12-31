@@ -28,6 +28,7 @@ This takes a minute or two and ends with an error code if anything failed. It ru
 | `node drivers.js menu` | Choosing a driver by mouse, keyboard and touch, on five screen sizes, and that the choice is kept |
 | `node drivers.js car ato` | That driver in all three cars: head clear of the roof, hands on the wheel at full lock, and moving with braking, power, corners and crashes |
 | `node drivers.js faults` | The game without a driver file, two players with different drivers, and no memory left behind |
+| `node people.js` | People on every map, none on a road, and the game with that file missing or damaged |
 | `node surfaces.js` | Photo surfaces on every map, and the game with that file missing or damaged |
 | `node split-screen.js` | Two-player controls and all five cameras |
 | `node ghana-road.js` | Ghana Road is an extra map: its menu card, every mode, its own records, and the game without its file |

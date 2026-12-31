@@ -19,6 +19,11 @@ The bodies and skeletons are based on the [MakeHuman](http://www.makehumancommun
 [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The clothes were modelled for this game.
 Sam is an invented person: the face was made with an AI image generator.
 
+## People beside the road (`people.js`)
+
+Posed, dressed and simplified by `tools/drivers/people.py` from the [MakeHuman](https://github.com/makehumancommunity/makehuman) base mesh and
+targets, which are [CC0](https://creativecommons.org/publicdomain/zero/1.0/). They show nobody in particular.
+
 ## Photo surfaces and leaves (`surfaces.js`)
 
 Asphalt, soil, sand, gravel, grass, snow, rock, paving, plaster, concrete, brick, roof tiles and bark are photo scans from

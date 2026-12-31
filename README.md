@@ -62,13 +62,13 @@ Press C, or use **Change camera** on the pause screen: chase, far, close, hood a
 
 ## Graphics
 
-The maps are laid out in code and covered with photo-scanned surfaces and leaves from `surfaces.js`. Without that file the game draws its own simpler surfaces. The cars are 3D models, credited below, and the small menu pictures are screenshots of the game. **Auto** (the default) watches the frame rate and lowers the quality until the game runs smoothly. **Fast** starts light, and **High** has bloom, wet-road reflections, soft contact shadows and thick grass. Change it on the car page.
+The maps are laid out in code and covered with photo-scanned surfaces and leaves from `surfaces.js`. Without that file the game draws its own simpler surfaces. The people beside the road and in the grandstand come from `people.js`; without it four maps are empty and Ghana Road uses simple figures. The cars are 3D models, credited below, and the small menu pictures are screenshots of the game. **Auto** (the default) watches the frame rate and lowers the quality until the game runs smoothly. **Fast** starts light, and **High** has bloom, wet-road reflections, soft contact shadows and thick grass. Change it on the car page.
 
 If the game is slow everywhere, check that hardware acceleration is on in the browser settings. The first menu page warns you when it is off.
 
 ## Play
 
-Open `index.html` in a browser, and keep `cars.js`, `ghana.js`, `drivers.js`, `surfaces.js` and the `drivers` folder beside it. There is no build step. You need an internet connection, because three.js and the font load from a CDN.
+Open `index.html` in a browser, and keep `cars.js`, `ghana.js`, `people.js`, `drivers.js`, `surfaces.js` and the `drivers` folder beside it. There is no build step. You need an internet connection, because three.js and the font load from a CDN.
 
 ## Controls
 

@@ -68,7 +68,7 @@ const body = (A, detail, cabin) => {
   const hand = (s, f, k, curl, thumb) => { const h = 'hand.' + s, e = s == 'L' ? 1 : -1, q = frame(f, k, new Q4()).multiply(f0[h]), fo = 'forearm.' + s;
     // Half of the wrist's twist happens along the forearm, as it does in a real arm.
     qb.copy(wq[fo]).invert().premultiply(q); const ax = vd.copy(wp[h]).sub(wp[fo]).normalize(), tw = 2 * Math.atan2(qb.x * ax.x + qb.y * ax.y + qb.z * ax.z, qb.w), t = Math.atan2(sin(tw), cos(tw)); set(fo, qc.setFromAxisAngle(ax, clamp(t, -1.4, 1.4) * .5).multiply(wq[fo].clone()).clone()); set(h, q);
-    palm.crossVectors(k, f).multiplyScalar(e).normalize(); axis.crossVectors(f, palm).normalize();
+    palm.crossVectors(f, k).multiplyScalar(e).normalize(); axis.crossVectors(f, palm).normalize();
     ['index', 'mid', 'ring', 'pinky'].forEach((n, i) => { set(`${n}1.${s}`, turn(axis, curl[0] * (1 + i * .05)).multiply(q)); set(`${n}2.${s}`, turn(axis, curl[1] * (1 + i * .05)).multiply(q)); });
     set('thumb1.' + s, turn(axis, thumb).multiply(q)); set('thumb2.' + s, turn(axis, thumb * 2).multiply(q)); };
   let blinkT = 1 + Math.random() * 3; const blink = dt => { blinkT -= dt; if (blinkT < -.16) blinkT = Math.random() < .15 ? .12 : 1.8 + Math.random() * 4; if (face) face.morphTargetInfluences[0] = blinkT < 0 ? sin(clamp(-blinkT / .16, 0, 1) * PI) : 0; };
@@ -102,7 +102,7 @@ const seat = (A, m, type) => {
       for (const [s, e] of SIDES) {
         B.set('shoulder.' + s, rq(-L * .7 + st.lean, e * -.16, st.roll)); q.setFromAxisAngle(m.sax, turnA + e * (m.sax.z > 0 ? 1 : -1) * .18); rad.copy(side).multiplyScalar(e).applyQuaternion(q); tan.copy(top).applyQuaternion(q);
         grip.copy(wheel).addScaledVector(rad, m.steerR / S); f.copy(fwd).addScaledVector(rad, -.10).addScaledVector(tan, .12).normalize();
-        pole.copy(B.wp['arm.' + s]).add(vd.set(e * .5, -.8, -.1)); B.reach('arm.' + s, 'forearm.' + s, 'hand.' + s, B.len['arm' + s], vd.copy(grip).addScaledVector(f, -.088).addScaledVector(rad, .024).clone(), pole); B.hand(s, f.clone(), tan.clone(), [1.15, 2.35], .30);
+        pole.copy(B.wp['arm.' + s]).add(vd.set(e * .5, -.8, -.1)); B.reach('arm.' + s, 'forearm.' + s, 'hand.' + s, B.len['arm' + s], vd.copy(grip).addScaledVector(f, -.088).addScaledVector(rad, .024).clone(), pole); B.hand(s, f.clone(), tan.clone(), [1.15, 2.35], .06);
         const press = s == 'R' ? (c.th || 0) * .02 : 0, ft = vd.set(e * P.foot[0], P.foot[1] - press, P.foot[2] + press).divideScalar(S).clone(); pole.copy(B.wp['thigh.' + s]).add(va.set(e * .12, 1, .3));
         B.reach('thigh.' + s, 'shin.' + s, 'foot.' + s, B.len['leg' + s], ft, pole.clone()); B.set('foot.' + s, rq(-.55 + press * 6, e * .12, 0));
       }
