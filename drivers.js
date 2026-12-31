@@ -7,7 +7,7 @@ const clamp = (v, a, b) => min(b, max(a, v)), damp = (a, b, k, dt) => a + (b - a
 
 /* To add a driver: put its file in drivers/ and one line here. */
 const LIST = [
-  {id: 'ato', name: 'Ato', quality: 'Fast Driving', text: 'Flat out from the lights. Slightly higher top speed.', top: 1.015},
+  {id: 'kojo', name: 'Kojo', quality: 'Fast Driving', text: 'Flat out from the lights. Slightly higher top speed.', top: 1.015},
   {id: 'enock', name: 'Enock', quality: 'Fast Driving', text: 'Smart suit, heavy right foot. Slightly stronger acceleration.', acc: 1.03},
   {id: 'sam', name: 'Sam', quality: 'Best Controls', text: 'Smooth hands on the wheel. Slightly more grip in corners.', grip: 1.025}];
 const info = id => LIST.find(d => d.id == id) || LIST[0];
