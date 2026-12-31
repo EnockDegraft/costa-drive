@@ -1,5 +1,7 @@
 # Costa Drive
 
+**[Play Costa Drive](https://costadrive-lemon.vercel.app/)** on a computer, tablet or phone. There is nothing to install.
+
 A 3D arcade car game for the browser. Built with [three.js](https://threejs.org/).
 
 ## Starting a game
@@ -70,7 +72,7 @@ If the game is slow everywhere, check that hardware acceleration is on in the br
 
 ## Play
 
-Open `index.html` in a browser, and keep the other `.js` files, `menu.css` and the `drivers` and `menu` folders beside it. There is no build step. You need an internet connection, because three.js and the font load from a CDN.
+The live game is at [costadrive-lemon.vercel.app](https://costadrive-lemon.vercel.app/). To run your own copy, open `index.html` in a browser, and keep the other `.js` files, `menu.css` and the `drivers` and `menu` folders beside it. There is no build step. You need an internet connection, because three.js and the font load from a CDN.
 
 ## Controls
 
