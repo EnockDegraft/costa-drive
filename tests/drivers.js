@@ -8,24 +8,24 @@ const menu = async open => {
   const p = await open({viewport: {width: 1280, height: 760}}, {gq: 'Fast', driver: 'sam'}), text = s => p.textContent(s), man = () => p.evaluate(() => costa.DR.stage?.man?.id);
   await p.evaluate(() => costa.goPage('driver')); await p.waitForFunction(() => costa.DR.stage?.man);
   check('the saved driver is on show', await man() == 'sam');
-  await p.waitForFunction(n => document.querySelectorAll('.face img').length == n, ALL.filter(have).length, {timeout: 20000}); check('portraits for every driver', true);
-  check('name and quality', await text('#dname') == 'SamBest Controls', await text('#dname'));
+  await p.waitForFunction(n => [...document.querySelectorAll('#dfaces img')].filter(i => i.naturalWidth).length == n, ALL.length, {timeout: 20000}); check('portraits for every driver', true);
+  check('name and quality', await text('#dname') + await text('.tagline') == 'SamBest Controls', await text('#dname'));
   const others = ALL.filter(id => id != 'sam' && have(id));
-  for (const id of others) { await p.click(`.face:nth-child(${ALL.indexOf(id) + 1})`); await p.waitForFunction(id => costa.DR.stage.man?.id == id, id); check(`${id} steps forward`, true); }
+  for (const id of others) { await p.click(`#dfaces button:nth-child(${ALL.indexOf(id) + 1})`); await p.waitForFunction(id => costa.DR.stage.man?.id == id, id); check(`${id} steps forward`, true); }
   check('looking is not choosing', await p.evaluate(() => costa.opt.driver) == 'sam');
   if (others.length == 2) {
     await p.click('#dnext'); await p.waitForFunction(() => costa.DR.stage.man?.id == 'sam'); check('Next goes round to the first', true);
     await p.keyboard.press('ArrowLeft'); await p.waitForFunction(() => costa.DR.stage.man?.id == 'enock'); check('arrow keys work', true);
-    await p.click('#dok'); check('confirm keeps the choice', await p.evaluate(() => JSON.parse(localStorage['costa.opt']).driver) == 'enock');
     // moving: breathing and blinking
     const a = await p.evaluate(async () => { const m = costa.DR.stage.man.B, f = m.meshes.find(x => x.morphTargetInfluences), q = [], b = []; for (let i = 0; i < 240; i++) { costa.DR.stage.draw(1 / 30, 320, 200, false); q.push(m.bones.chest.quaternion.x); b.push(f.morphTargetInfluences[0]); } return [Math.max(...q) - Math.min(...q), Math.max(...b), Math.min(...b)]; });
     check('breathing and blinking', a[0] > .005 && a[1] > .5 && a[2] == 0, a.map(x => x.toFixed(3)).join(' '));
+    await p.click('#dok'); await p.waitForFunction(() => document.getElementById('cast').hidden); check('confirm moves on and keeps the choice', await p.evaluate(() => JSON.parse(localStorage['costa.opt']).driver) == 'enock');
     await p.reload(); await p.waitForFunction('window.costa', null, {timeout: 30000}); await p.evaluate(() => costa.goPage('car')); await seated(p); const now = await p.evaluate(() => costa.s.me.m.drv.id + ' ' + costa.opt.driver); check('the choice is there after a reload, in the car', now == 'enock enock', now);
   }
   await p.context().close();
   for (const [w, h, touch] of [[1920, 1080], [1366, 768], [390, 844, true], [844, 390, true], [820, 1180, true]]) {
     const q = await open({viewport: {width: w, height: h}, hasTouch: !!touch, isMobile: !!touch}, {gq: 'Fast', driver: 'sam'}); await q.evaluate(() => costa.goPage('driver')); await q.waitForFunction(() => costa.DR.stage?.man);
-    const r = await q.evaluate(() => { const m = document.getElementById('menu'), v = ['dok', 'dgo'].map(i => document.getElementById(i).getBoundingClientRect()), f = [...document.querySelectorAll('.face')].map(e => e.getBoundingClientRect()); return {wide: m.scrollWidth <= m.clientWidth + 1, seen: v.every(b => b.top >= 0 && b.bottom <= innerHeight + 1 && b.height >= 44), faces: f.every(b => b.width > 50 && b.bottom <= innerHeight)}; });
+    const r = await q.evaluate(() => { const m = document.getElementById('cast'), v = ['dok', 'dprev', 'dnext'].map(i => document.getElementById(i).getBoundingClientRect()), f = [...document.querySelectorAll('#dfaces button')].map(e => e.getBoundingClientRect()); return {wide: m.scrollWidth <= m.clientWidth + 1, seen: v.every(b => b.top >= 0 && b.bottom <= innerHeight + 1 && b.height >= 44), faces: f.every(b => b.width > 50 && b.bottom <= innerHeight)}; });
     check(`${w}x${h}: everything fits`, r.wide && r.seen && r.faces, JSON.stringify(r)); await shot(q, `drivers-${w}x${h}`); await q.context().close();
   }
 };
@@ -51,8 +51,8 @@ const car = async open => {
 
 const faults = async open => {
   // Without a driver's file the page says so, and the race still starts with an empty seat.
-  const p = await open({viewport: {width: 1000, height: 640}}, {gq: 'Fast', driver: 'sam'}); await p.waitForFunction(() => costa.s.me.m.drv); await p.route('**/drivers/*.js', r => r.abort()); await p.evaluate(() => costa.goPage('driver')); await p.waitForFunction(() => costa.DR.stage?.man); await p.click('.face:nth-child(1)');
-  await p.waitForFunction(() => /Ato could not load/.test(document.getElementById('dstat').textContent)); check('a missing file is explained', true); await p.click('#dok'); await p.click('#dgo'); await p.waitForFunction(() => !document.getElementById('garage').hidden); await p.click('#start'); check('the race starts with an empty seat', await p.evaluate(() => costa.s.state == 'count' && !costa.s.me.m.drv)); await p.context().close();
+  const p = await open({viewport: {width: 1000, height: 640}}, {gq: 'Fast', driver: 'sam'}); await p.waitForFunction(() => costa.s.me.m.drv); await p.route('**/drivers/*.js', r => r.abort()); await p.evaluate(() => costa.goPage('driver')); await p.waitForFunction(() => costa.DR.stage?.man); await p.click('#dfaces button:nth-child(1)');
+  await p.waitForFunction(() => /Ato could not load/.test(document.getElementById('dstat').textContent)); check('a missing file is explained', true); await p.click('#dok'); await p.waitForFunction(() => document.getElementById('cast').hidden); await p.evaluate(() => costa.goPage('car')); await p.waitForFunction(() => !document.getElementById('garage').hidden); await p.click('#start'); check('the race starts with an empty seat', await p.evaluate(() => costa.s.state == 'count' && !costa.s.me.m.drv)); await p.context().close();
   const two = ALL.filter(have).slice(0, 2), q = await open({viewport: {width: 1000, height: 640}}, {gq: 'Fast', players: 'Two players', driver: two[0], driver2: two.at(-1)});
   await q.evaluate(() => costa.begin()); await seated(q); check('two players, each with their own driver', await q.evaluate(() => costa.s.humans.map(h => h.m.drv.id).join()) == [two[0], two.at(-1)].join(), await q.evaluate(() => costa.s.humans.map(h => h.m.drv.id).join()));
   check('rivals drive empty cars', await q.evaluate(() => costa.s.cars.filter(c => c.hu == null).every(c => !c.m.drv)));

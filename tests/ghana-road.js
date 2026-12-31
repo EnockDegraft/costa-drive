@@ -4,7 +4,7 @@ const fs = require('fs'), os = require('os'), path = require('path');
 run(async open => {
   const p = await open({}, {mode: 'Race', track: 'Palm Coast', gq: 'Fast'});
   await p.evaluate(() => localStorage.setItem('costa.best', '55.5')); // stands for a saved record from before this map
-  const cards = await p.evaluate(() => { costa.goPage('track'); return [...document.querySelectorAll('#menu .card')].map(b => [b.querySelector('b').textContent, !!b.querySelector('img')?.src]); });
+  const cards = await p.evaluate(() => { costa.goPage('track'); return [...document.querySelectorAll('#pstrip button')].map(b => [b.querySelector('b').textContent, !!b.querySelector('img')?.src]); });
   check('the menu lists all five maps, each with a picture', JSON.stringify(cards) == JSON.stringify(MAPS.map(m => [m, true])), JSON.stringify(cards));
   const go = async o => { await p.evaluate(o => { Object.assign(costa.opt, o); costa.begin(); }, o); await p.waitForFunction(m => document.getElementById('load').hidden && costa.cf.track == m, o.track); };
   const G = {track: 'Ghana Road'};
@@ -30,7 +30,7 @@ run(async open => {
   await go({...G, mode: 'Free drive'});
   check('leaving the map puts you back on the road', await p.evaluate(() => { const c = costa, m = c.s.me; m.x = 640; m.z = 0; m.y = 10; for (let i = 0; i < 300; i++) c.tick(1 / 60); return c.roadD(m.x, m.z) < 9; }));
 
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'costa-')); for (const f of ['index.html', 'menu.js', 'menu.css', 'cars.js']) fs.copyFileSync(path.join(path.dirname(GAME), f), path.join(dir, f));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'costa-')); for (const f of ['index.html', 'menu.js', 'menu.css', 'screens.js', 'cars.js']) fs.copyFileSync(path.join(path.dirname(GAME), f), path.join(dir, f));
   const q = await (await p.context().browser().newContext()).newPage(); await q.addInitScript(() => localStorage.setItem('costa.opt', '{"track":"Ghana Road","gq":"Fast"}'));
   await q.route('**/*', r => { const u = r.request().url(); return u.startsWith('file:') ? r.continue() : u.includes('three.min.js') ? r.fulfill({contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, 'node_modules/three/build/three.min.js'))}) : r.abort(); });
   await q.goto('file://' + path.join(dir, 'index.html')); await q.waitForFunction('window.costa', null, {timeout: 30000});
