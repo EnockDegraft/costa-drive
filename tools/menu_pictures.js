@@ -1,6 +1,6 @@
 // Takes the pictures for the menu from the game itself: a large and a small one for each map and time of day,
-// a portrait of each driver ("faces"), and the two loading pictures ("start").
-// Usage: node tools/menu_pictures.js [faces, start, or only names that match this pattern, such as "Ghana|Night"] [folder, default menu/maps]
+// a portrait of each driver ("faces"), each car in each colour ("cars"), and the two loading pictures ("start").
+// Usage: node tools/menu_pictures.js [faces, cars, start, or only names that match this pattern, such as "Ghana|Night"] [folder, default menu/maps]
 const fs = require('fs'), path = require('path'), {run} = require('../tests/lib');
 const only = new RegExp(process.argv[2] || '.'), out = process.argv[3] || path.join(__dirname, '..', 'menu', 'maps');
 // Map: point on the track, how far the camera stands back, to the side and up, how far it looks left of the car, zoom.
@@ -11,6 +11,9 @@ run(async open => {
     for (const id of await p.evaluate(() => { costa.goPage('car'); return costa.DR.LIST.map(d => d.id); })) save('faces', id + '.webp', await p.evaluate(async id => {
       const S = costa.DR.studio(), R = costa.R, N = 2400; costa.setTier(3); await S.swap(id); R.setPixelRatio(1); R.setSize(N, N, false); for (let i = 0; i < 5; i++) S.draw(.6, N, N, true);
       const c = document.createElement('canvas'); c.width = 360; c.height = 400; const x = c.getContext('2d'), h = S.head(N, N), k = N * .215; x.imageSmoothingQuality = 'high'; x.drawImage(R.domElement, h[0] - k * .45, h[1] - k * .4, k * .9, k, 0, 0, 360, 400); return c.toDataURL('image/webp', .85); }, id)); return; }
+  if (process.argv[2] == 'cars') { const p = await open({viewport: {width: 960, height: 540}}, {gq: 'High'});
+    for (const [n, i, k, url] of await p.evaluate(() => { costa.setTier(3); const out = [], S = costa.DR.studio(), R = costa.R, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 400; c.height = 225; x.imageSmoothingQuality = 'high'; costa.goPage('car'); S.show('car'); R.setPixelRatio(1);
+      document.querySelectorAll('#gcars button').forEach((_, i) => { for (let k = 0; k < 6; k++) { document.querySelectorAll('#gcars button')[i].click(); document.querySelectorAll('#gpaint button')[k].click(); R.setSize(1600, 900, false); for (let j = 0; j < 5; j++) S.draw(j ? 1 : 0, 1600, 900, true); x.drawImage(R.domElement, 520, 260, 1066, 600, 0, 0, 400, 225); out.push([document.getElementById('gname').textContent.toLowerCase(), i, k, c.toDataURL('image/webp', .82)]); } }); return out; })) save('cars', `${n}-${k}.webp`, url); return; }
   if (process.argv[2] == 'start') { for (const [w, h, n] of [[1920, 1080, 'start'], [900, 1600, 'start-tall']]) { const p = await open({viewport: {width: w, height: h}}, {gq: 'High'});
       save('.', n + '.jpg', await p.evaluate(([w, h]) => { costa.setTier(3); const S = costa.DR.studio(), R = costa.R; S.clear(); S.show('car'); R.setPixelRatio(1.5); R.setSize(w, h, false); for (let i = 0; i < 4; i++) S.draw(i ? 2 : 0, w, h, true); const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(R.domElement, 0, 0, w, h); return c.toDataURL('image/jpeg', .84); }, [w, h])); await p.context().close(); } return; }
   fs.mkdirSync(out, {recursive: true});

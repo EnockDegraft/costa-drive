@@ -9,7 +9,7 @@ const count = p => p.evaluate(() => {
 run(async open => {
   const p = await open({}, {gq: 'High', mode: 'Free drive'});
   for (const map of MAPS) {
-    await p.evaluate(m => { costa.opt.track = m; costa.goPage('car'); }, map); await p.waitForFunction(() => document.getElementById('load').hidden); await p.evaluate(() => costa.begin());
+    await p.evaluate(m => { costa.opt.track = m; costa.build(); }, map); await p.waitForFunction(() => document.getElementById('load').hidden); await p.evaluate(() => costa.begin());
     const n = await count(p); check(`${map}: people are there, off the road and not in the ground`, n.all > 120 && !n.road && !n.air, JSON.stringify(n));
   }
   await p.context().close();

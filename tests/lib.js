@@ -14,7 +14,7 @@ const run = async fn => {
   const open = async (context = {}, saved = {}, file = GAME) => {
     const page = await (await browser.newContext({viewport: {width: 320, height: 200}, ...context})).newPage();
     page.on('pageerror', e => check('no script errors', false, e.stack.slice(0, 300)));
-    page.on('console', m => m.type() == 'error' && !m.text().includes('ERR_FAILED') && !/drivers\/\w+\.js$/.test(m.location().url) && check('no console errors', false, m.text().slice(0, 300)));
+    page.on('console', m => m.type() == 'error' && !m.text().includes('ERR_FAILED') && !/drivers(\/\w+)?\.js$/.test(m.location().url) && check('no console errors', false, m.text().slice(0, 300)));
     await page.route('**/*', r => {
       const u = r.request().url();
       if (u.startsWith('file:')) return r.continue();

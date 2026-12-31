@@ -4,7 +4,7 @@ run(async open => {
   const p = await open({}, {gq: 'High', mode: 'Free drive'});
   check('photo surfaces are on', await p.evaluate(() => costa.photo));
   for (const map of MAPS) {
-    await p.evaluate(m => { costa.opt.track = m; costa.goPage('car'); }, map); await p.waitForFunction(() => document.getElementById('load').hidden); await p.evaluate(() => costa.begin());
+    await p.evaluate(m => { costa.opt.track = m; costa.build(); }, map); await p.waitForFunction(() => document.getElementById('load').hidden); await p.evaluate(() => costa.begin());
     for (const tier of [3, 0]) { await p.evaluate(t => costa.setTier(t), tier); await p.waitForTimeout(700); }
     check(`${map}: all surfaces compile`, await p.evaluate(() => costa.R.info.programs.every(q => !q.diagnostics || q.diagnostics.runnable)));
   }

@@ -2,8 +2,8 @@
 const {run, check, shot} = require('./lib');
 run(async open => {
   const p = await open({viewport: {width: 900, height: 640}}, {laps: '1', diff: 'Easy', gq: 'Fast', mode: 'Race'});
-  await p.evaluate(() => costa.goPage('level')); await p.click('text=Two players');
-  await p.evaluate(() => { costa.goPage('car'); costa.begin(); for (let i = 0; i < 190; i++) costa.tick(1 / 60); });
+  await p.evaluate(() => costa.goPage('setup')); await p.click('#splayers button:nth-child(2)');
+  await p.evaluate(() => { costa.begin(); for (let i = 0; i < 190; i++) costa.tick(1 / 60); });
   const cars = () => p.evaluate(() => costa.s.humans.map(c => ({h: c.h, v: c.vf, n: c.nitro})));
   for (const k of ['KeyW', 'ArrowUp']) await p.keyboard.down(k);
   await p.evaluate(() => { for (let i = 0; i < 120; i++) costa.tick(1 / 60); });

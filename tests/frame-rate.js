@@ -7,11 +7,10 @@ run(async open => {
     for (const fps of [30, 60, 144]) {
       const p = await open({}, {mode: 'Free drive', track: 'Palm Coast', traffic: 'Easy', gq: 'Fast'});
       res[fps] = await p.evaluate(async ([fps, mode]) => {
-        const c = costa; c.begin(); c.auto(200); c.cells.clear(); // no scenery to hit: this compares frame rates
-       
-        for (let i = 0; i < mode; i++) window.dispatchEvent(new KeyboardEvent('keydown', {code: 'KeyC'}));
-        let next = null; window.requestAnimationFrame = f => (next = f, 1); // take over the clock
+        const c = costa; let next = null; window.requestAnimationFrame = f => (next = f, 1); // take over the clock first, so that every run starts from the same moment
         for (let i = 0; i < 100 && !next; i++) await new Promise(r => setTimeout(r, 50));
+        c.begin(); c.auto(200); c.cells.clear(); // no scenery to hit: this compares frame rates
+        for (let i = 0; i < mode; i++) window.dispatchEvent(new KeyboardEvent('keydown', {code: 'KeyC'}));
         c.R.render = () => {};
         let now = performance.now(); const frame = () => { const g = next; next = null; g(now); }; frame();
         const m = c.s.me, k = c.keys, out = [], t0 = now; for (const q in k) k[q] = 0; m.nitro = 1;

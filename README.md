@@ -4,9 +4,9 @@ A 3D arcade car game for the browser. Built with [three.js](https://threejs.org/
 
 ## Starting a game
 
-The main menu has **Play**, **Garage**, **Drivers**, **Settings** (graphics, sound and camera) and **About** (controls and credits). It works with a mouse, touch, or the arrow keys, Enter and Esc. Play offers the four games, then the map with its time of day, the driver, the difficulty and the car. Adventure shows its 12 levels in place of the maps, because each level fixes its own map and time.
+The main menu has **Play**, **Garage**, **Drivers**, **Settings** (graphics, sound and camera) and **About** (controls and credits). It works with a mouse, touch, or the arrow keys, Enter and Esc. Play offers the four games, then four screens: the map with its time of day, the driver, the car, and the race setup with the difficulty, laps and players. On the setup screen you can also press the map, driver or car to change just that one. Adventure shows its 12 levels in place of the maps, because each level fixes its own map and time.
 
-On the map and driver screens, look around with the pictures, the left and right arrow keys or a swipe (drag to turn a driver). Nothing is chosen until you press the main button.
+Look around with the pictures or the left and right arrow keys, swipe through the maps, and drag to turn a driver or a car. Nothing is chosen until you press the main button.
 
 ## Modes
 
@@ -36,7 +36,7 @@ Each map can be driven by day, at sunset or at night. The tarmac turns damp and 
 | Mako | Light, fast and high-revving. Changes gear quickly and slides the most |
 | Badger | Heavy off-roader. Strong at low revs, slower to turn, barely slowed by loose ground |
 
-There are six paint colours.
+There are six paint colours. The figures in the garage (top speed, 0 to 100 km/h, cornering, braking, off-road and nitro) are the game's own: `tests/handling.js` drives each car and checks them.
 
 ## Drivers
 
@@ -46,7 +46,7 @@ There are six paint colours.
 | Enock | Fast Driving | 3% more acceleration |
 | Sam | Best Controls | 2.5% more grip |
 
-Turn on **Two players** on the driver screen of a race. In a two-player race each player has their own driver, and the choices are remembered. The driver sits in the car with both hands on the wheel, steers, leans in corners, moves under braking and power, and jolts in a crash. Rivals, police and traffic cars have no visible driver.
+Turn on **Two players** on the driver or setup screen of a race. In a two-player race each player has their own driver, and the choices are remembered. The driver sits in the car with both hands on the wheel, steers, leans in corners, moves under braking and power, and jolts in a crash. Rivals, police and traffic cars have no visible driver.
 
 Each driver is a file in `drivers/`, loaded only when needed. If one is missing or cannot load, the menu says so and the car drives with an empty seat.
 
@@ -64,7 +64,7 @@ Press C, or use **Change camera** on the pause screen: chase, far, close, hood a
 
 ## Graphics
 
-The maps are laid out in code and covered with photo-scanned surfaces and leaves from `surfaces.js`. Without that file the game draws its own simpler surfaces. The people beside the road and in the grandstand come from `people.js`; without it four maps are empty and Ghana Road uses simple figures. The cars are 3D models, credited below, and the menu pictures are taken from the game itself. **Auto** (the default) watches the frame rate and lowers the quality until the game runs smoothly. **Fast** starts light, and **High** has bloom, wet-road reflections, soft contact shadows and thick grass. Change it on the car page.
+The maps are laid out in code and covered with photo-scanned surfaces and leaves from `surfaces.js`. Without that file the game draws its own simpler surfaces. The people beside the road and in the grandstand come from `people.js`; without it four maps are empty and Ghana Road uses simple figures. The cars are 3D models, credited below, and the menu pictures are taken from the game itself. **Auto** (the default) watches the frame rate and lowers the quality until the game runs smoothly. **Fast** starts light, and **High** has bloom, wet-road reflections, soft contact shadows and thick grass. Change it in Settings.
 
 If the game is slow everywhere, check that hardware acceleration is on in the browser settings. The main menu warns you when it is off. On slow devices the main menu shows a picture of the car in place of the live 3D one.
 
@@ -90,7 +90,7 @@ Touch devices get on-screen buttons (one player only). Best times and scores are
 - `index.html`: the game.
 - `cars.js`: the packed car models. It is generated, so do not edit it by hand.
 - `ghana.js`: the whole Ghana Road map: its places, roads, buildings, signs and clean-up. `index.html` adds it to the map list. Without this file the game still runs, with the other four maps.
-- `menu.js`, `screens.js`, `menu.css`, `menu/`: the loading screen, the main menu, the map and driver screens, and their pictures.
+- `menu.js`, `screens.js`, `menu.css`, `menu/`: the loading screen, the main menu, the map, level, driver, car and setup screens, and their pictures.
 - `tools/`: the scripts that build `cars.js` from the source model, and `menu_pictures.js`, which retakes the menu pictures.
 - `tests/`: browser tests. See [tests/README.md](tests/README.md).
 - `CREDITS.md`: credits and licence for the car model (CC BY 4.0).

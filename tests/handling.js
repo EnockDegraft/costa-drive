@@ -17,9 +17,13 @@ run(async open => {
       straight(32); k.up = k.right = k.hand = 1; o.step = 0; let last = 0; const drift = n => { for (let i = 0; i < n; i++) { go(1); o.step = Math.max(o.step, Math.abs(angle() - last)); last = angle(); } }; drift(22); k.hand = 0; drift(20); o.slide = angle(); o.drifting = m.dr > .5; k.right = 0; k.left = 1; drift(25); o.caught = angle();
       const loads = []; for (const r of c.ramps) { put(r.x - r.s * 18, r.z - r.c * 18, r.a, 26); m.load = 1; k.up = 1; for (let i = 0; i < 130; i++) { go(1); loads.push(m.load); } } o.light = Math.min(...loads); o.heavy = Math.max(...loads);
       const w = c.ramps[0]; put(w.x + w.s * 16, w.z + w.c * 16, w.a + Math.PI, 12); k.up = 1; go(120); const x = m.x, z = m.z; go(300); o.freed = Math.hypot(m.x - x, m.z - z);
+      m.s = c.CARS[m.type]; const top = nitro => { let v = 40; for (let j = 0; j < 60; j++) { straight(v); k.up = 1; k.nitro = nitro; go(4); const a = m.vf; go(20); if (Math.abs(m.vf - a) < .01) break; v = m.vf; } return v * 3.6; }; o.top = top(0); o.fast = top(1);
+      straight(0); m.vf = 0; k.up = 1; n = 0; while (m.vf < 27.78 && n++ < 900) go(1); o.t100 = n / 60; straight(27.78); k.down = 1; const x1 = m.x, z1 = m.z; n = 0; while (m.vf > .3 && n++ < 600) go(1); o.stop = Math.hypot(m.x - x1, m.z - z1);
+      straight(22.2); k.up = k.right = 1; go(30); o.turn = 0; for (let i = 0; i < 30; i++) { const h = m.h; go(1); o.turn = Math.max(o.turn, Math.abs(m.h - h) * 60 * m.vf / 9.81); } o.said = {...m.s, top: m.s.top * 3.6};
       return o;
     }, car);
-    const f = v => v.toFixed(1);
+    const f = v => v.toFixed(1), off = ['top', 'fast', 't100', 'stop', 'turn'].filter(q => !(Math.abs(r[q] / r.said[q] - 1) < .04));
+    check(`${car}: the garage figures are true`, !off.length, ['top', 'fast', 't100', 'stop', 'turn'].map(q => `${q} ${r[q]?.toFixed(2)} (${r.said[q]})`).join(', '));
     check(`${car}: nitro is faster and gets used up`, r.boost > r.plain + 3 && r.left < .8, `${f(r.plain)} against ${f(r.boost)} m/s`);
     check(`${car}: a normal corner does not slide`, r.corner < 14, f(r.corner) + '°');
     check(`${car}: the hand brake starts a drift`, r.drifting && r.slide > 18, f(r.slide) + '°');

@@ -140,9 +140,9 @@ const makeStage = () => {
     // A portrait set: a warm key from the front, a soft cool fill, a coral and a cool edge from behind, and one lamp for the car in the background.
     g.on = forMan; const key = shade(spot('#ffe6cf', 31, .42, [1.9, 2.9, 3.5], [0, 1.25, 0], 1)); spot('#a9bfe6', 9, .5, [-3, 1.9, 3.3], [0, 1.2, 0]); spot('#ff5a3c', 85, .42, [2.3, 2.5, -2.3], [0, 1.35, 0]); spot('#86aaf0', 75, .42, [-2.2, 2.7, -2.4], [0, 1.4, 0]); spot('#fff0dd', 55, .7, [.6, 4.6, -1.6], [.9, .4, -3.6]);
     s.add(g); s.environment = light; return {top, key, forCar, forMan}; })();
-  const show = v => { if (v == view) return; view = v; hall.forCar.visible = v == 'car'; hall.forMan.visible = v != 'car'; carKey = ''; };
+  const show = v => { if (v == view) return; orbit = 0; view = v; hall.forCar.visible = v == 'car'; hall.forMan.visible = v != 'car'; carKey = ''; };
   hall.forCar.visible = false;
-  const spin = new T.Group(); s.add(spin); let man = null, want = null, t = 0, dim = 0, yaw = 0, drag = null, vis = null, nodT = 9, side = 1, car = null, carKey = '', slow = 0;
+  const spin = new T.Group(); s.add(spin); let orbit = 0, man = null, want = null, t = 0, dim = 0, yaw = 0, drag = null, vis = null, nodT = 9, side = 1, car = null, carKey = '', slow = 0;
   const E = new T.Euler(), rq = (x, y, z) => new Q4().setFromEuler(E.set(x, y, z, 'YXZ')), hipAt = v3();
   const idle = dt => { // breathing, shifting weight, looking around, blinking
     const B = man.B, R0 = B.A.rest, sway = sin(t * .55), br = sin(t * 1.65), look = clamp(sin(t * .31) * 1.6, -1, 1) * .2 + sin(t * .83) * .03, ent = exp(-man.age * 3.2), nd = nodT < .9 ? sin(nodT / .9 * PI) * .17 : 0;
@@ -152,17 +152,17 @@ const makeStage = () => {
     B.blink(dt); };
   const swap = async id => { want = id; if (man?.id == id) { dim = max(dim, 0); return 'here'; } const A = await load(id); if (want != id) return 'stale'; man && (man.leave = 1); await new Promise(r => setTimeout(r, man ? 170 : 0)); if (want != id) return 'stale'; man?.B.dispose(); const B = body(A, game.tier() ? 0 : 1); B.root.traverse(o => { o.castShadow = !!o.isMesh; }); B.root.scale.x = .94; B.bones.neck.scale.set(1.14, 1.07, 1.07); spin.add(B.root); man = {id, B, age: 0}; yaw = 0; return 'new'; };
   const unpark = () => { twin?.removeFromParent(); twin = null; car?.dispose(); car = null; carKey = ''; };
-  const park = () => { const k = game.carKey(); if (k == carKey) return; unpark(); car = game.showCar(); carKey = k; if (!car) return;
+  const park = () => { const k = game.carKey(); if (k == carKey) return; if (carKey && view == 'car') dim = .12; unpark(); car = game.showCar(); carKey = k; if (!car) return;
     if (view != 'car') { car.o.position.set(.7, 0, -3.5); car.o.rotation.set(0, .95, 0); }
     s.add(car.o); { twin = car.o.clone(); twin.scale.y = -1; twin.traverse(o => { o.castShadow = o.receiveShadow = false; }); s.add(twin); } };
   /* The car alone, seen low from the front corner. The camera drifts slowly; it stands still for people who ask for less motion. */
   const showroom = (dt, W, H, calm) => { t += calm ? 0 : dt; dim = damp(dim, 1, 2.2, dt); park();
-    const tall = H > W * 1.05, ph = -.62 + sin(t * .13) * .13, d = tall ? 17 : clamp(9.6 - (W / H - 1.3) * 1.2, 7.9, 9.6), y = .92 + sin(t * .09) * .12;
+    const tall = H > W * 1.05, ph = -.62 + (calm ? 0 : sin(t * .13) * .13) + orbit, d = tall ? 17 : clamp(9.6 - (W / H - 1.3) * 1.2, 7.9, 9.6), y = .92 + sin(t * .09) * .12;
     cam.aspect = W / H; cam.fov = tall ? 30 : 27; if (tall) cam.setViewOffset(W, H, 0, H * .16, W, H); else cam.setViewOffset(W, H, -W * .16, 0, W, H);
     cam.position.set(sin(ph) * d, y, cos(ph) * d); cam.lookAt(0, .66, 0); cam.updateProjectionMatrix(); const L = game.lamps, a = L.head.value, b = L.tail.value; L.head.value = .55; L.tail.value = .8; render(hall.top, W, H); L.head.value = a; L.tail.value = b; };
   const render = (lamp, W, H) => { const ex = R.toneMappingExposure, sh = R.shadowMap.autoUpdate; R.toneMappingExposure = .95 * (.12 + .88 * dim); R.shadowMap.autoUpdate = true; lamp.castShadow = game.tier() > 0; R.setRenderTarget(null); R.setScissorTest(false); R.setViewport(0, 0, W, H); R.render(s, cam); R.toneMappingExposure = ex; R.shadowMap.autoUpdate = sh; };
   const head = (W, H) => { const p = v3(0, 0, 0).setFromMatrixPosition(man.B.bones.head.matrixWorld); p.y += .08; p.project(cam); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; }; // where the face is on the picture
-  return {swap, show, head, get view() { return view; }, get man() { return man; }, nod() { nodT = 0; }, turnBy(d) { yaw = clamp(yaw + d, -PI, PI); drag = 1; }, letGo() { drag = null; }, clear() { unpark(); man?.B.dispose(); man = null; want = null; },
+  return {swap, show, head, get view() { return view; }, get man() { return man; }, nod() { nodT = 0; }, turnBy(d) { if (view == 'car') { orbit -= d; return; } yaw = clamp(yaw + d, -PI, PI); drag = 1; }, letGo() { drag = null; }, clear() { unpark(); man?.B.dispose(); man = null; want = null; },
     draw(dt, W, H, calm) { if (view == 'car') { showroom(dt, W, H, calm); return; } t += calm ? dt * .5 : dt; nodT += dt; park(); if (man) { man.age += dt; if (!drag) yaw = damp(yaw, 0, 1.2, dt); if (game.tier() > 0 || !(slow ^= 1)) idle(game.tier() > 0 ? dt : dt * 2); spin.rotation.y = yaw + .3; }
       dim = damp(dim, man && !man.leave ? 1 : 0, man?.leave ? 16 : 5, dt); const tall = H > W * 1.05, low = !tall && H < 500, ly = tall ? 1.3 : 1.25, d = tall ? 4 : 3.4, ph = calm ? 0 : sin(t * .18) * .13;
       cam.aspect = W / H; cam.fov = tall ? 34 : 27; if (tall) cam.setViewOffset(W, H, 0, H * .20, W, H); else cam.setViewOffset(W, H, -W * .13, 0, W, H); cam.position.set(sin(ph) * d, 1.42, cos(ph) * d); cam.lookAt(0, ly, 0); cam.updateProjectionMatrix();

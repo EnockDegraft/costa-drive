@@ -26,17 +26,17 @@ This takes a minute or two and ends with an error code if anything failed. It ru
 | `node adventure.js 1 8` | Plays the given Adventure levels (all 12 if you give none) |
 | `node start.js load` | The loading bar against real downloads, and what happens when a needed file is missing |
 | `node start.js home` | The main menu by keyboard and mouse, Settings, Garage and Drivers, and the fit on seven screen sizes |
-| `node menus.js` | The map, level, driver and car screens on desktop and phone, starting each mode, and Adventure unlocking |
+| `node menus.js` | The map, level, driver, car and setup screens on desktop and phone, starting each mode, Adventure unlocking, and the fit on seven screen sizes |
 | `node drivers.js menu` | Choosing a driver by mouse, keyboard and touch, on five screen sizes, and that the choice is kept |
 | `node drivers.js car ato` | That driver in all three cars: head clear of the roof, hands on the wheel at full lock, and moving with braking, power, corners and crashes |
-| `node drivers.js faults` | The game without a driver file, two players with different drivers, and no memory left behind |
+| `node drivers.js faults` | The game without one driver file or without `drivers.js`, two players with different drivers, and no memory left behind |
 | `node people.js` | People on every map, none on a road, and the game with that file missing or damaged |
 | `node surfaces.js` | Photo surfaces on every map, and the game with that file missing or damaged |
 | `node split-screen.js` | Two-player controls and all five cameras |
 | `node ghana-road.js` | Ghana Road is an extra map: its place in the map list, every mode, its own records, and the game without its file |
 | `node flyovers.js` | Ghana Road's six flyovers: drive over each one both ways and at speed, drive under it, lean on its rails, hit it from every side to check that it never bounces the car, and check that the police follow |
 | `node map-switch.js` | Switching through all maps three times: each rebuilds the same and leaves nothing in memory |
-| `node handling.js` | Launch, corners, drifts, tyre load, nitro and wall recovery for each car |
+| `node handling.js` | That the garage figures are true, launch, corners, drifts, tyre load, nitro and wall recovery for each car |
 | `node frame-rate.js` | Same movement at 30, 60 and 144 frames a second |
 | `npm run layout -- <commit>` | Tracks, ramps, coins and houses have not moved since that commit |
 | `npm run perf` | Prints the drawing load of each quality tier. A report, not a pass or fail |

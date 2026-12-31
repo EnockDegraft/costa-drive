@@ -15,29 +15,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:8px;touch-action:manipulation}
 button:focus-visible,.sw:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 h1,h2{font-style:italic;font-weight:800;line-height:1;margin:0}
-#menu{position:fixed;left:0;top:0;bottom:0;width:380px;background:var(--paper);padding:24px 24px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
-#menu h1{font-size:46px;color:var(--coral)}
-.lab{font-weight:600;margin:0 0 5px}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#dcefee;border-radius:8px;gap:3px;padding:3px}
-.seg button{background:none;border-radius:6px;padding:4px 6px}
-.seg button[aria-pressed=true]{background:var(--sea);color:#fff;font-weight:600}
 .go{background:var(--coral);color:#fff;font-weight:700;font-style:italic;font-size:21px;padding:10px 18px;width:100%}
-#start{position:sticky;bottom:0;flex:none;box-shadow:0 12px 0 10px var(--paper)}.go:hover{background:#cb3420}.alt{background:#dcefee;padding:8px 16px;width:100%;font-weight:500}.alt:hover{background:#c5e4e2}
-.stat{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:10px;font-size:14px}
-.stat i{height:8px;border-radius:4px;background:#dcefee;overflow:hidden}.stat b{display:block;height:100%;background:var(--sun)}
-#paint2{margin-top:8px}#paint,#paint2{display:flex;gap:8px}.sw{width:44px;border-radius:50%;border:4px solid var(--paper);box-shadow:0 0 0 1px #12303a44}
-.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
-#best{margin:0;font-size:14px}
-#mtop{display:flex;align-items:center;gap:14px;min-height:44px}#mtop .alt{width:auto;flex:none}#trail{font-weight:500}
-#mnote{margin:0;max-width:60ch}#garage{display:flex;flex-direction:column;gap:14px;flex:1}
-@media(min-width:900px){#cards.big{grid-template-columns:repeat(4,minmax(0,1fr))}#cards.big img{aspect-ratio:1}}
-#menu.wide{right:0;width:auto;padding:28px max(24px,calc(50vw - 620px)) 32px;gap:16px}#menu.wide #mtitle{font-size:clamp(34px,5vw,56px)}
-#ropt{display:flex;flex-wrap:wrap;gap:14px 24px}#ropt>div{flex:1 1 240px;max-width:360px}
-#cards{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr))}
-.card{display:flex;flex-direction:column;text-align:left;padding:0;background:#dcefee;border-radius:12px;overflow:hidden}
-.card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#b9d9d8}.card span{padding:12px 14px 14px;display:block}.card b{display:block;font-size:21px;line-height:1.2;font-weight:600}
-.card:hover:not(:disabled){background:#c5e4e2}.card[aria-current=true]{box-shadow:0 0 0 4px var(--sea)}.card:disabled{cursor:default}.card:disabled img{filter:grayscale(1) brightness(.7)}
-.card em,#stars{font-style:normal;color:#8a5a00;font-size:20px;letter-spacing:2px;line-height:1.3;display:block}.card:disabled em{font-size:16px;letter-spacing:0;color:var(--ink)}#stars{font-size:46px;color:#d99300}
+.go:hover{background:#cb3420}.alt{background:#dcefee;padding:8px 16px;width:100%;font-weight:500}.alt:hover{background:#c5e4e2}
 #hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 3px #0b2a35cc,0 0 12px #0b2a3566}
 #hud>*,.pv>*{position:absolute}.pv{position:absolute;overflow:hidden}#pvs{inset:0}
 .tl{left:20px;top:14px}.pos{font:italic 800 52px/1 Kanit,sans-serif}.pos small{font-size:24px}
@@ -59,7 +38,8 @@ h1,h2{font-style:italic;font-weight:800;line-height:1;margin:0}
 #touch button{position:absolute;pointer-events:auto;touch-action:none;background:#12303a99;color:#fff;border-radius:50%;width:74px;height:74px;font-weight:600;font-size:15px;padding:0}
 #touch button.on{background:var(--coral)}#touch svg{width:32px;height:32px;display:block;margin:auto}
 body.t .sp{bottom:190px;width:120px}body.t .kmh{font-size:42px}body.t .help{display:none}
-@media(max-width:640px){#menu{top:34%;width:100%;padding:16px 16px 20px;gap:11px;border-radius:16px 16px 0 0}#menu.wide{top:0;padding:16px 16px 28px;border-radius:0;gap:12px}#cards{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.card span{padding:9px 10px 11px;font-size:14px}.card b{font-size:18px}#menu h1{font-size:34px}#map{width:104px;height:104px}.pos{font-size:40px}.help{max-width:55%;font-size:13px}.sp{width:130px}.kmh{font-size:48px}#cnt{font-size:100px}}
+#stars{font-size:46px;color:#d99300;letter-spacing:2px;line-height:1.3;display:block}
+@media(max-width:640px){#map{width:104px;height:104px}.pos{font-size:40px}.help{max-width:55%;font-size:13px}.sp{width:130px}.kmh{font-size:48px}#cnt{font-size:100px}}
 @media(max-width:640px){.msg{top:27%}#bust{top:180px}.two .msg{top:19%}}
 @media(max-height:480px){body.t .sp{bottom:auto;top:12px;right:150px}body.t #touch{height:170px}#map{width:90px;height:90px}}
 #bust{left:50%;top:14px;width:min(240px,34vw);margin-left:max(-120px,-17vw);height:16px;border-radius:8px;background:#12303a99;overflow:visible;transition:opacity .2s}#bust b{display:block;height:100%;width:0;border-radius:8px;background:var(--coral)}#bust span{display:block;text-align:center;font-size:14px}
@@ -79,29 +59,11 @@ body.t .sp{bottom:190px;width:120px}body.t .kmh{font-size:42px}body.t .help{disp
 </div>
 <div id="home" hidden></div>
 <section class="scr" id="place" aria-label="Choose a map" hidden></section>
-<section class="scr" id="cast" aria-label="Choose a driver" hidden></section>
+<section class="scr live" id="cast" aria-label="Choose a driver" hidden></section>
+<section class="scr live" id="garage" aria-label="Choose a car" hidden></section>
+<section class="scr" id="setup" aria-label="Race setup" hidden></section>
 <script src="menu.js"></script>
 <script src="screens.js"></script>
-
-<div id="menu" hidden>
-  <div id="mtop"><button class="alt" id="mback">Back</button><span id="trail"></span></div>
-  <h1 id="mtitle" tabindex="-1"></h1>
-  <p id="mnote"></p>
-  <div id="ropt">
-    <div id="popt"><p class="lab">Players</p><div class="seg" id="players" role="group" aria-label="Players"></div></div>
-    <div><p class="lab">Laps</p><div class="seg" id="laps" role="group" aria-label="Laps"></div></div>
-  </div>
-  <div id="cards"></div>
-  <div id="garage">
-    <div><p class="lab" id="cname">Car</p><div class="seg" id="car" role="group" aria-label="Car"></div></div>
-    <div id="stats"></div>
-    <div id="paint" role="group" aria-label="Paint"></div>
-    <div id="p2"><p class="lab" id="cname2">Player 2</p><div class="seg" id="car2" role="group" aria-label="Player 2 car"></div><div id="paint2" role="group" aria-label="Player 2 paint"></div></div>
-    <div><p class="lab">Graphics</p><div class="seg" id="gq" role="group" aria-label="Graphics quality"></div></div>
-    <p id="best"></p>
-    <button class="go" id="start">Start race</button>
-  </div>
-</div>
 
 <div id="hud" hidden>
   <div id="pvs"></div>
@@ -971,10 +933,11 @@ const loadWorld=name=>{TH.dispose?.();vseed0??=vseed;vseed=vseed0; // the same m
   shape();for(let i=0;i<GN*GN;i++)rnd();roadMesh(spur,false,.1,false);roadMesh(track,true,.17,true);roadLook();dress();paintLand();sea.visible=!TH.canyon&&!TH.inland;bakeGlow();drawMap()};
 
 /* ---------- cars ---------- */
+// t100, stop, turn and fast are measured in the game: seconds to 100 km/h, metres to stop from 100, most g in a corner at 80, and km/h with nitro. tests/handling.js checks them.
 const CARS=[
- {n:'Comet',d:'Balanced coupe',top:52,acc:17,grip:6.2,off:.6,bars:[.72,.72,.75,.45]},
- {n:'Mako',d:'Low and fast, hates grass',top:57,acc:18.5,grip:5.4,off:.45,bars:[.95,.82,.58,.2]},
- {n:'Badger',d:'Off-road truck',top:48,acc:17.5,grip:6.6,off:.88,bars:[.55,.74,.8,.95]}];
+ {n:'Comet',d:'Balanced coupe',top:52,acc:17,grip:6.2,off:.6,t100:1.95,stop:12.2,turn:3.7,fast:225,text:'Predictable, and easy to place in a corner.'},
+ {n:'Mako',d:'Low and fast, hates grass',top:57,acc:18.5,grip:5.4,off:.45,t100:1.82,stop:11.3,turn:3.9,fast:249,text:'High-revving, changes gear quickly and slides the most.'},
+ {n:'Badger',d:'Off-road truck',top:48,acc:17.5,grip:6.6,off:.88,t100:2.2,stop:13.6,turn:3.5,fast:204,text:'Heavy and strong at low revs. Loose ground barely slows it.'}];
 const PAINT=['#b3160e','#0f4f94','#e0a008','#e4e5e6','#16191c','#b9466e'];
 /* Car models come from cars.js (built by tools/). Each vertex carries its colour, baked shading and a material number. */
 const lampK={head:{value:.6},tail:{value:0}},M3=CARD.cars;
@@ -1233,13 +1196,14 @@ $('pvs').innerHTML=[0,1].map(i=>`<div class="pv" id="pv${i}"><div class="tl"><di
 const say=(m,s=1.6,c=me)=>{$('msg'+c.hu).textContent=m;c.msgT=s};
 const clearCars=()=>{for(const c of cars){c.m.drv?.dispose();c.m.drv=null;scene.remove(c.m.o);for(const m of c.m.own)m.dispose()}cars=[];humans=[];cops=[]};
 const carNo=k=>max(0,CARS.findIndex(c=>c.n==opt[k])),nth=n=>n+(['','st','nd','rd'][n]||'th');
-const DR=window.CostaDrivers?.(T,{R,tier:()=>tier,carKey:()=>opt.car+opt.paint,lamps:lampK,showCar(){const m=makeCar(carNo('car'),opt.paint);m.o.removeFromParent();return{o:m.o,dispose(){m.o.removeFromParent();for(const x of m.own)x.dispose()}}}});
+let look=null; // the car being looked at in the garage
+const DR=window.CostaDrivers?.(T,{R,tier:()=>tier,carKey:()=>look?look.car+look.paint:carNo('car')+opt.paint,lamps:lampK,showCar(){const m=look?makeCar(look.car,look.paint):makeCar(carNo('car'),opt.paint);m.o.removeFromParent();return{o:m.o,dispose(){m.o.removeFromParent();for(const x of m.own)x.dispose()}}}});
 const human=(i,name)=>{const c=driverCar(i,name);if(DR){const d=DR.info(opt[i?'driver2':'driver']),m=c.m;c.s={...c.s,top:c.s.top*(d.top||1),acc:c.s.acc*(d.acc||1),grip:c.s.grip*(d.grip||1)};m.o.traverse(e=>{if(e.material==glassM)e.material=glassP});DR.board(m,c.type,d.id,()=>m.o.parent!=null)}return c};
 const driverCar=(i,name)=>Object.assign(newCar(carNo(i?'car2':'car'),i?opt.paint2:opt.paint,name),{hu:i,msgT:0,shake:0,lapStart:0,bestLap:0,lost:0,snap:true,cp:new T.Vector3(),cl:new T.Vector3(),fov:62});
-const show=()=>{const g=state!='menu';$('menu').hidden=g||ownPage();HOME.show(!g&&page=='home');PLACES.show(!g&&ownPage()&&(page=='track'||page=='level')?placePage():null);CAST?.show(!g&&page=='driver',crumbs(),STEP.driver);$('hud').hidden=!g;$('touch').hidden=!(touch&&g&&state!='done'&&!paused);$('pause').hidden=!paused;$('done').hidden=state!='done';$('bust').hidden=state!='chase';$('pv1').hidden=humans.length<2;document.body.classList.toggle('two',g&&humans.length>1);if(paused)$('resume').focus();else if(g)document.activeElement?.blur?.()};
+const show=()=>{const g=state!='menu';HOME.show(!g&&page=='home');PLACES.show(!g&&(page=='track'||page=='level')?placePage():null);CAST?.show(!g&&page=='driver',crumbs(),STEP.driver);GARAGE.show(!g&&page=='car',crumbs(),STEP.car);SETUP.show(!g&&page=='setup'?setupPage():null);$('hud').hidden=!g;$('touch').hidden=!(touch&&g&&state!='done'&&!paused);$('pause').hidden=!paused;$('done').hidden=state!='done';$('bust').hidden=state!='chase';$('pv1').hidden=humans.length<2;document.body.classList.toggle('two',g&&humans.length>1);if(paused)$('resume').focus();else if(g)document.activeElement?.blur?.()};
 const lapWrap=()=>{for(const p of pads)for(const k in p)p[k]=0};
 const hush=()=>{for(const i of[0,1])$('msg'+i).textContent='';$('cnt').textContent=''};
-const parkMenu=()=>{clearCars();me=human(0,'You');cars=humans=[me];place(me,4,0);if(two()){const b=human(1,'Player 2');place(b,3,3.1);cars=humans=[me,b]}};
+const parkMenu=()=>{clearCars();const was=[opt.car,opt.paint];if(look&&!DR)[opt.car,opt.paint]=[CARS[look.car].n,look.paint];me=human(0,'You');[opt.car,opt.paint]=was;cars=humans=[me];place(me,4,0);if(two()){const b=human(1,'Player 2');place(b,3,3.1);cars=humans=[me,b]}};
 const toMenu=()=>{state='menu';paused=false;lapWrap();parkMenu();rampsOn=rampG.visible=coinM.visible=beam.visible=false;setTod(cf.tod);hush();skP.fill(0);skG.attributes.position.needsUpdate=true;best();show();size()};
 const NAMES=['Rosa','Kojo','Mina','Teo','Lena'];
 const begin=()=>{if(loading)return;sync();if(TH!=TRACKS[cf.track]){swapWorld(begin);return}audio();lapWrap();clearCars();hush();paused=false;t=score=got=combo=bust=stage=0;const race=cf.mode=='Race',chase=cf.mode==MODES[2],duo=two(),dash=cf.goal=='dash';
@@ -1408,7 +1372,7 @@ const ease=k=>{k=clamp(k,0,1);for(const c of cars){c.re=null;if(c.p0==null||hypo
 const frame=now=>{requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;if(loading)return;const dt=paused?0:clamp(raw,.001,.1);
   if(!paused){clock+=dt;acc+=dt;let n=0;while(acc>=1/60&&n<6){tick(1/60);acc-=1/60;n++}if(n==6)acc=0;ease(acc*60);for(const c of cars)pose(c,dt);animate();if(state!='menu')hud()}else ease(acc*60);
   engines(state!='menu'&&!paused&&!document.hidden);
-  if(state=='menu'&&page!='car'){unease();if(page=='home'&&DR){if(HOME.live()){R.setPixelRatio(min(devicePixelRatio||1,sqrt(TIERS[tier].px/(W*Hh)))*shrink);R.setSize(W,Hh,false)}if(HOME.draw(raw,W,Hh,calm))dirty=true}if(page=='driver'&&DR){DR.studio().show('people');R.setPixelRatio(min(devicePixelRatio||1,sqrt(max(TIERS[tier].px,9e5)/(W*Hh))));R.setSize(W,Hh,false);DR.studio().draw(dt,W,Hh,calm);dirty=true}return}if(dirty){dirty=false;size()}
+  if(state=='menu'&&(DR||page!='car')){unease();if(page=='home'&&DR){if(HOME.live()){R.setPixelRatio(min(devicePixelRatio||1,sqrt(TIERS[tier].px/(W*Hh)))*shrink);R.setSize(W,Hh,false)}if(HOME.draw(raw,W,Hh,calm))dirty=true}if(page=='driver'&&DR){DR.studio().show('people');R.setPixelRatio(min(devicePixelRatio||1,sqrt(max(TIERS[tier].px,9e5)/(W*Hh))));R.setSize(W,Hh,false);DR.studio().draw(dt,W,Hh,calm);dirty=true}if(page=='car'){DR.studio().show('car');R.setPixelRatio(min(devicePixelRatio||1,sqrt(TIERS[tier].px/(W*Hh)))*shrink);R.setSize(W,Hh,false);DR.studio().draw(dt,W,Hh,calm);dirty=true}return}if(dirty){dirty=false;size()}
   watchSpeed(raw);const fx=post&&TIERS[tier].fx,split=views.length>1,k=fx?pr:1,rt=post?.main;R.setRenderTarget(null);R.setScissorTest(!fx&&split);
   views.forEach((v,i)=>{if(!humans[i])return;const y=Hh-v[1]-v[3],q=[v[0]*k,y*k,v[2]*k,v[3]*k].map(floor);view(humans[i],dt,v[2],v[3]);for(const h of humans)h.m.drv?.noHead(h==humans[i]&&state!='menu'&&!window.costa?.look&&camMode==4);if(fx){rt.viewport.set(...q);rt.scissor.set(...q);rt.scissorTest=split;R.setRenderTarget(rt)}else{R.setViewport(...q);R.setScissor(...q)}cull();R.render(scene,cam)});
   if(fx){R.setViewport(0,0,W,Hh);const v=max(0,me?.vf||0);let heat=null;if(!split&&camMode<3&&state!='menu'&&!calm){V.set(me.x-sin(me.h)*2.6,me.y+.55,me.z-cos(me.h)*2.6).project(cam);const k=me.heat=damp(me.heat||0,me.nb||0,8,dt);if(k>.02&&V.z<1)heat=[V.x*.5+.5,V.y*.5+.5,.16,k]}
@@ -1428,44 +1392,41 @@ addEventListener('keyup',e=>{const k=press(e);if(k)pads[k[0]][k[1]]=0});
 addEventListener('blur',()=>pause(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 addEventListener('resize',size);addEventListener('contextmenu',e=>{if(touch)e.preventDefault()});
 document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k,set=v=>{keys[k]=v;b.classList.toggle('on',!!v)};b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}set(1)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>set(0)});
-const seg=(id,items,cb)=>{$(id).replaceChildren(...items.map(v=>{const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-pressed',opt[id]==v);b.onclick=()=>{opt[id]=v;store.set('opt',opt);ui();cb?.()};return b}))};
-const paints=id=>$(id).replaceChildren(...PAINT.map((p,i)=>{const b=document.createElement('button');b.className='sw';b.style.background=p;b.setAttribute('aria-label',['Red','Blue','Yellow','White','Charcoal','Pink'][i]);b.setAttribute('aria-pressed',opt[id]==p);b.onclick=()=>{opt[id]=p;store.set('opt',opt);ui();toMenu()};return b}));
 const swapWorld=cb=>{if(loading)return;if(TH==TRACKS[cf.track]){cb();return}loading=true;LOAD.busy(`Building ${cf.track}`);setTimeout(()=>{loadWorld(cf.track);loading=false;LOAD.done();cb()},60)};
-/* The main menu (menu.js), the map and driver screens (screens.js), then one page per choice. Garage and Drivers in the main menu open on their own (solo). Adventure levels already fix the city and time, so they skip those pages. */
-const DP=DR?['driver']:[];let page='home',solo=false;const steps=()=>isAdv()?['home','level',...DP,'car']:['home','track',...DP,'level','car'],ownPage=()=>['home','track','driver'].includes(page)||page=='level'&&isAdv();
-const STEP={track:'Map',driver:'Driver',car:'Car',get level(){return isAdv()?'Level':'Difficulty'}},crumbs=()=>solo?[]:steps().slice(1).map(p=>STEP[p]);
-const goPage=(p,alone=false)=>{solo=alone;if(p!='driver'||page!='driver')DR?.stage?.clear();page=p;ui();if(state=='menu')show();const m=$('menu');m.scrollTop=0;if(p=='car')swapWorld(()=>{toMenu();$('start').focus()});else if(!ownPage())$('mtitle').focus()},goNext=()=>goPage(solo?'home':steps()[steps().indexOf(page)+1]),goBack=()=>{if(page=='home'){HOME.back();return}if(solo){goPage('home');return}const i=steps().indexOf(page);if(i>0)goPage(steps()[i-1])};
-const LV={Race:['diff',[['Easy','Relaxed rivals'],['Medium','A fair fight'],['Hard','Rivals that rarely slip'],['None','Practice alone, no rivals']]],'Free drive':['traffic',[['Easy','Quiet roads'],['Medium','Normal traffic'],['Hard','Rush hour']]],'Police chase':['heat',[['Easy','Slower police, more time to break free'],['Medium','They keep up with you'],['Hard','Faster than you, and quick to arrest']]]};
+/* The menus: menu.js has the main menu, screens.js the map, level, driver, car and setup screens. `solo` is the page to go back to when one screen is opened on its own,
+   from the main menu or from the setup screen. Adventure levels bring their own map and time. */
+const DP=DR?['driver']:[];let page='home',solo='';const steps=()=>['home',isAdv()?'level':'track',...DP,'car','setup'];
+const STEP={track:'Map',level:'Level',driver:'Driver',car:'Car',setup:'Setup'},crumbs=()=>solo?[]:steps().slice(1).map(p=>STEP[p]);
+const goPage=(p,from='')=>{solo=from;if(p!=page||p!='driver')DR?.stage?.clear();page=p;ui();if(state!='menu')return;show();if(p=='car'&&!DR)swapWorld(toMenu)},goNext=()=>goPage(solo||steps()[steps().indexOf(page)+1]),goBack=()=>{if(page=='home')HOME.back();else goPage(solo||steps()[steps().indexOf(page)-1]||'home')};
+const LV={Race:['diff','Rivals',[['Easy','Relaxed rivals'],['Medium','A fair fight'],['Hard','Rivals that rarely slip'],['None','Practice alone, no rivals']]],'Free drive':['traffic','Traffic',[['Easy','Quiet roads'],['Medium','Normal traffic'],['Hard','Rush hour']]],'Police chase':['heat','Police',[['Easy','Slower police, more time to break free'],['Medium','They keep up with you'],['Hard','Faster than you, and quick to arrest']]]};
 const GD={Adventure:'12 levels across four places, up to 3 stars each','Race':'Beat the field, alone or with a friend','Free drive':'Roam, find coins and hit ramps','Police chase':'Grab the packages and get away'};
-const card=(name,text,cur,go)=>{const b=document.createElement('button');b.className='card';if(cur)b.setAttribute('aria-current','true');const s=document.createElement('span'),h=document.createElement('b');h.textContent=name;s.append(h,text);b.append(s);b.onclick=go;return b};
-const pick=(k,v)=>()=>{opt[k]=v;store.set('opt',opt);sync();goNext()};
-const PAGES={
- home:()=>['','',[]],track:()=>['','',[]],driver:()=>['','',[]],
- level:()=>{if(isAdv())return['','',[]];const[k,L]=LV[opt.mode];return['Choose the level','',L.map(([v,d])=>card(v=='None'?'Practice':v,d,opt[k]==v,pick(k,v)))]},
- car:()=>['Choose your car','',[]]};
-function ui(){sync();const f=document.activeElement,fp=f?.parentElement?.id,fi=fp&&[...f.parentElement.children].indexOf(f),names=CARS.map(c=>c.n),race=opt.mode=='Race',[title,note,cards]=PAGES[page](),n=steps(),lv=isAdv()?LEVELS[opt.lvl].n:(v=>v=='None'?'Practice':v)(opt[LV[opt.mode][0]]);
-  $('menu').classList.toggle('wide',page!='car');$('mtitle').textContent=title;$('mnote').textContent=note;$('mnote').hidden=!note;$('cards').replaceChildren(...cards);$('cards').className=cards.length>4||page=='level'?'':'big';$('garage').hidden=page!='car';$('ropt').hidden=!(page=='level'&&race);$('popt').hidden=touch;
-  $('trail').textContent=solo||ownPage()?'Main menu':(page=='level'?[opt.mode,opt.track,opt.tod]:isAdv()?[lv,cf.track,cf.tod]:[opt.mode,opt.track,opt.tod,lv]).join(', ');
-  seg('players',['One player','Two players']);seg('car',names,toMenu);seg('car2',names,toMenu);seg('laps',['1','3','5']);seg('gq',['Auto','Fast','High'],()=>{delete opt.tier;store.set('opt',opt);applyGfx()});
-  const c=CARS[carNo('car')];$('cname').textContent=(two()?'Player 1: ':'')+c.d;$('cname2').textContent='Player 2: '+CARS[carNo('car2')].d;$('stats').innerHTML=['Top speed','Acceleration','Grip','Off-road'].map((n,i)=>`<div class="stat">${n}<i><b style="width:${c.bars[i]*100}%"></b></i></div>`).join('');
-  paints('paint');paints('paint2');$('p2').hidden=!two();$('stats').hidden=two();
-  $('start').textContent=solo?'Done':isAdv()?'Start level':race?'Start race':opt.mode==MODES[2]?'Start chase':'Start driving';best();
-  if(fp&&['players','car','car2','laps','gq','paint','paint2'].includes(fp))$(fp).children[fi]?.focus()}
+function ui(){sync();best();if(page=='setup'&&state=='menu')SETUP.show(setupPage())}
+const put=(k,v)=>{opt[k]=v;store.set('opt',opt);sync()};
 /* The map screen lists every map in TRACKS, in that order; in Adventure it lists the levels, which bring their own map and time. */
 const roads={},roadOf=m=>roads[m]||=sampleRoad(TRACKS[m].pts,true),placePage=()=>isAdv()?{title:'Choose a level',steps:crumbs(),now:STEP.level,index:opt.lvl,tod:'Day',items:LEVELS.map((l,i)=>({index:i,map:l.track,tod:l.tod,name:l.n,short:`${i+1}. ${l.n}`,text:l.d+'.',facts:[['Map',l.track],['Time',l.tod],['Three stars',l.goal=='race'?'First place':'Under '+fmt(l.s[2])]],lock:unlocked(i)?'':`Finish level ${i} first`,mark:starText(stars[i]||0),say:`${stars[i]||0} of 3 stars`}))}
  :{title:'Choose a map',steps:crumbs(),now:STEP.track,index:Object.keys(TRACKS).indexOf(opt.track),tod:opt.tod,tods:Object.keys(TOD),items:Object.keys(TRACKS).map(m=>{const[text,kind]=CostaPlaceInfo[m]||[TRACKS[m].d+'.'],lap=store.get(TRACKS[m].key+'lap',0);return{map:m,name:m,text,facts:[['Length',(roadOf(m).length*3/1000).toFixed(1)+' km'],...(kind?[['Road',kind]]:[]),['Best lap',lap?fmt(lap):'None yet']]}})};
 const PLACES=CostaPlaces({calm,route:roadOf,back:()=>goBack(),tick:()=>tick0(),press:()=>press0(),go:o=>isAdv()?`Play level ${o.index+1}`:'Continue',pick:(o,tod)=>{if(isAdv())opt.lvl=o.index;else{opt.track=o.map;opt.tod=tod}store.set('opt',opt);sync();goNext()}});
-const CAST=DR&&CostaCast({DR,opt,canvas,two,canTwo:()=>opt.mode=='Race'&&!touch,back:()=>goBack(),next:()=>goNext(),tick:()=>tick0(),press:()=>press0(),set:(k,v)=>{opt[k]=v;store.set('opt',opt);sync()}});
+const CAST=DR&&CostaCast({DR,opt,canvas,two,canTwo:()=>opt.mode=='Race'&&!touch,back:()=>goBack(),next:()=>goNext(),tick:()=>tick0(),press:()=>press0(),set:put});
+const carPicture=(i,p)=>`menu/cars/${CARS[i].n.toLowerCase()}-${p}.webp`,paintNo=k=>max(0,PAINT.indexOf(opt[k]));
+const GARAGE=CostaGarage({opt,cars:CARS,paint:PAINT,canvas,two,picture:carPicture,back:()=>goBack(),next:()=>goNext(),tick:()=>tick0(),press:()=>press0(),set:put,turn:d=>DR?.studio().turnBy(d),
+  look:c=>{look=c;if(c&&!DR&&!loading&&state=='menu')toMenu()}});
+/* The setup screen: what was chosen, and the rules of the chosen game. Its button calls begin(), as Restart does. */
+const setupPage=()=>{const adv=isAdv(),duo=two(),l=LEVELS[opt.lvl],games=GAMES.filter(m=>m!=ADV),of=(id,name,k,items,texts)=>({id,name,items:items.map(v=>v=='None'?'Practice':v),now:items.indexOf(opt[k]),text:texts?.[items.indexOf(opt[k])],set:i=>put(k,items[i])}),lv=LV[opt.mode];
+  return{title:adv?'Level setup':'Race setup',steps:crumbs(),now:STEP.setup,map:cf.track,tod:cf.tod,name:adv?l.n:opt.mode,text:adv?`Level ${opt.lvl+1} of ${LEVELS.length}, on ${l.track} ${{Day:'by day',Sunset:'at sunset',Night:'at night'}[l.tod]}.`:GD[opt.mode]+'.',go:adv?'Start level':opt.mode=='Race'?'Start race':opt.mode==MODES[2]?'Start chase':'Start driving',
+   rows:adv?[]:[of('smode','Game','mode',games),of('slevel',lv[1],lv[0],lv[2].map(x=>x[0]),lv[2].map(x=>x[1])),...(opt.mode=='Race'?[of('slaps','Laps','laps',['1','3','5']),...(touch?[]:[of('splayers','Players','players',['One player','Two players'])])]:[])],
+   tiles:[{page:adv?'level':'track',kind:adv?'Level':'Map',name:adv?l.n:`${opt.track}, ${opt.tod}`,pictures:[costaMapPicture(cf.track,cf.tod,true)]},...(DR?[{page:'driver',kind:duo?'Drivers':'Driver',name:[opt.driver,...(duo?[opt.driver2]:[])].map(d=>DR.info(d).name).join(' and '),pictures:[opt.driver,...(duo?[opt.driver2]:[])].map(d=>`menu/faces/${DR.info(d).id}.webp`)}]:[]),
+    {page:'car',kind:duo?'Cars':'Car',name:[opt.car,...(duo?[opt.car2]:[])].join(' and '),pictures:['',...(duo?['2']:[])].map(n=>carPicture(carNo('car'+n),paintNo('paint'+n)))}]}};
+const SETUP=CostaSetup({back:()=>goBack(),start:()=>begin(),edit:p=>goPage(p,'setup'),redraw:()=>ui(),tick:()=>tick0(),press:()=>press0()});
 const tick0=()=>tone(520,.045,.05,'triangle'),press0=()=>{audio();tone(300,.06,.12,'triangle');tone(600,.1,.1,'triangle',.03)};
 const HOME=CostaMenu({opt,modes:GAMES,about:GD,touch,drivers:!!DR,studio:()=>DR?.studio(),canDraw:()=>!!DR&&(tier>0&&!soft||!!window.costa?.live),
   warning:soft?'Your browser is drawing without the graphics card, so the game will run slowly. Turn on hardware acceleration in the browser settings, then restart it.':'',
-  go:p=>goPage(p,true),play:m=>{opt.mode=m;store.set('opt',opt);sync();goNext()},tick:tick0,press:press0,
+  go:p=>goPage(p,'home'),play:m=>{opt.mode=m;store.set('opt',opt);sync();goNext()},tick:tick0,press:press0,
   facts:()=>[...(DR?[['Driver',DR.info(opt.driver).name]]:[]),['Car',opt.car],['Adventure stars',`${stars.reduce((a,b)=>a+(b||0),0)} of ${LEVELS.length*3}`]],
   settings:()=>[{name:'Graphics',text:'Auto adjusts to your device. Fast runs smoother, High looks best.',items:['Auto','Fast','High'],now:['Auto','Fast','High'].indexOf(opt.gq),set:i=>{opt.gq=['Auto','Fast','High'][i];delete opt.tier;store.set('opt',opt);applyGfx()}},
    {name:'Sound',text:'Engines, tyres and menu sounds.',items:['On','Off'],now:sound?0:1,set:i=>{if(sound!=!i)flipSnd()}},
    {name:'Camera',text:touch?'The view a race starts with.':'The view a race starts with. Press C while driving to change it.',items:CAMS.map(c=>c.n.replace(' camera','')),now:camMode,set:i=>{camMode=i;store.set('cam',i)}}]});
-const leave=()=>{saveFree();page=isAdv()?'level':'home';solo=false;toMenu();goPage(page)};$('mback').onclick=goBack;$('next').onclick=()=>{opt.lvl++;store.set('opt',opt);ui();begin()};
-$('start').onclick=()=>solo?goPage('home'):begin();$('pz').onclick=()=>pause(!paused);$('resume').onclick=()=>pause(false);
+const leave=()=>{saveFree();page=isAdv()?'level':'home';solo='';toMenu();goPage(page)};$('next').onclick=()=>{opt.lvl++;store.set('opt',opt);ui();begin()};
+$('pz').onclick=()=>pause(!paused);$('resume').onclick=()=>pause(false);
 $('again').onclick=$('again2').onclick=()=>{saveFree();begin()};$('quit').onclick=$('quit2').onclick=leave;
 $('cam').onclick=()=>{nextCam();pause(false)};$('back').onclick=()=>{if(state!='count')for(const c of humans)if(!c.fin)reset(c);pause(false)};$('snd').onclick=e=>{flipSnd();e.target.blur()};
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('The graphics context was lost. Reload the page to keep playing.')});
@@ -1473,7 +1434,7 @@ addEventListener('pagehide',()=>{saveFree()});
 
 await LOAD.stage(.84,`Building ${cf.track}`);loadWorld(cf.track);applyGfx();setSnd();await LOAD.stage(.96,'Lighting the showroom');ui();toMenu();if(HOME.draw(.001,innerWidth,innerHeight,calm))dirty=true;LOAD.done();
 // Hooks for automated playtests.
-window.costa={DR,photo:!!SURF,cam,movers,LEVELS,stars,goPage,get cf(){return cf},get q(){return{tier,shrink,pr,soft}},setTier,get s(){return{state,me,humans,cars,cops,t,score,got,cd,stage,goals,bust}},tick,drive,at,near,get TN(){return TN},get track(){return track},get L(){return L},ramps,coins,houses,cells,height,land,roadD,deckG,keys,pads,opt,R,begin,auto(n){for(let i=0;i<n;i++){for(const c of humans){const a=drive(c,0),k=pads[c.hu];k.right=k.left=0;c.st=a.steer;k.up=a.thr;k.down=a.brk}tick(1/60)}}};
+window.costa={DR,CARS,build:()=>{sync();swapWorld(toMenu)},photo:!!SURF,cam,movers,LEVELS,stars,goPage,get cf(){return cf},get q(){return{tier,shrink,pr,soft}},setTier,get s(){return{state,me,humans,cars,cops,t,score,got,cd,stage,goals,bust}},tick,drive,at,near,get TN(){return TN},get track(){return track},get L(){return L},ramps,coins,houses,cells,height,land,roadD,deckG,keys,pads,opt,R,begin,auto(n){for(let i=0;i<n;i++){for(const c of humans){const a=drive(c,0),k=pads[c.hu];k.right=k.left=0;c.st=a.steer;k.up=a.thr;k.down=a.brk}tick(1/60)}}};
 requestAnimationFrame(frame)};
 if(!T)fail('The 3D library could not load. Check your connection and reload.');
 else if(!window.CARS3D)fail('The car models could not load. Check your connection and reload.');
