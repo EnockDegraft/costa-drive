@@ -32,6 +32,7 @@ This takes several minutes and ends with an error code if anything failed. It ru
 | `node journey.js keys` | The whole way without a mouse, and no movement for people who ask for less motion |
 | `node journey.js hurry` | Double clicks, Escape while loading, and turning the phone on the way |
 | `node journey.js pictures` | Pictures load only when needed, and the menus work without them |
+| `node journey.js smooth` | Shaders are ready before a race starts, a paused game stops drawing, and phones load the small road photos |
 | `node journey.js memory` | Going round all the screens and into races leaves nothing behind |
 | `node drivers.js menu` | Choosing a driver by mouse, keyboard and touch, on five screen sizes, and that the choice is kept |
 | `node drivers.js car ato` | That driver in all three cars: head clear of the roof, hands on the wheel at full lock, and moving with braking, power, corners and crashes |

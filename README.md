@@ -66,13 +66,15 @@ Press C, or use **Change camera** on the pause screen: chase, far, close, hood a
 
 ## Graphics
 
-The maps are laid out in code and covered with photo-scanned surfaces and leaves from `surfaces.js`. Without that file the game draws its own simpler surfaces. The people beside the road and in the grandstand come from `people.js`; without it four maps are empty and Ghana Road uses simple figures. The cars are 3D models, credited below, and the menu pictures are taken from the game itself. **Auto** (the default) watches the frame rate and lowers the quality until the game runs smoothly. **Fast** starts light, and **High** has bloom, wet-road reflections, soft contact shadows and thick grass. Change it in Settings.
+The maps are laid out in code and covered with photo-scanned surfaces and leaves from `surfaces.js` (phones and tablets load the half-size `surfaces-small.js`). Without that file the game draws its own simpler surfaces. The people beside the road and in the grandstand come from `people.js`; without it four maps are empty and Ghana Road uses simple figures. The cars are 3D models, credited below, and the menu pictures are taken from the game itself. **Auto** (the default) watches the frame rate and lowers the quality until the game runs smoothly. **Fast** starts light, and **High** has bloom, wet-road reflections, soft contact shadows and thick grass. Change it in Settings.
 
 If the game is slow everywhere, check that hardware acceleration is on in the browser settings. The main menu warns you when it is off. On slow devices the main menu shows a picture of the car in place of the live 3D one.
 
 ## Play
 
 The live game is at [costadrive-lemon.vercel.app](https://costadrive-lemon.vercel.app/). To run your own copy, open `index.html` in a browser, and keep the other `.js` files, `menu.css` and the `drivers` and `menu` folders beside it. There is no build step. You need an internet connection, because three.js and the font load from a CDN.
+
+On a phone, choose **Add to Home Screen** in the browser menu to get an icon and play without the browser bars. Browsers that allow it also have a **Full screen** choice in Settings.
 
 ## Controls
 
@@ -93,6 +95,7 @@ Touch devices get on-screen buttons (one player only). Best times and scores are
 - `cars.js`: the packed car models. It is generated, so do not edit it by hand.
 - `ghana.js`: the whole Ghana Road map: its places, roads, buildings, signs and clean-up. `index.html` adds it to the map list. Without this file the game still runs, with the other four maps.
 - `menu.js`, `screens.js`, `menu.css`, `menu/`: the loading screen, the main menu, the map, level, driver, car and setup screens, and their pictures.
-- `tools/`: the scripts that build `cars.js` from the source model, and `menu_pictures.js`, which retakes the menu pictures.
+- `app.webmanifest`: the name and icon used on a phone's home screen.
+- `tools/`: the scripts that build `cars.js` from the source model, and `menu_pictures.js`, which retakes the menu pictures. After changing `surfaces.js`, run `shrink_surfaces.py` to update `surfaces-small.js`.
 - `tests/`: browser tests. See [tests/README.md](tests/README.md).
 - `CREDITS.md`: credits and licence for the car model (CC BY 4.0).

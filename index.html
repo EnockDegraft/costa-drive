@@ -2,8 +2,10 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Costa Drive</title>
 <meta name="claude:search" content="Costa Drive is a 3D arcade car racing game with five maps: palm coast, red desert canyon, snowy mountain pass, harbour city, and Accra in Ghana. Play a 12-level adventure with stars, race computer drivers alone or in two-player split screen, free drive for coins and ramps, or escape the police. Pick a car, paint and time of day; play with a keyboard or touch buttons. Similar to OutRun or a kart-style open-world driving game.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,500;0,600;1,700;1,800&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050608"><link rel="manifest" href="app.webmanifest"><link rel="icon" href="menu/icon-192.png"><link rel="apple-touch-icon" href="menu/icon-180.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,500;0,600;1,700;1,800&display=swap" media="print" onload="this.media='all';this.ready=1" onerror="this.ready=1" id="kanit">
 <link rel="stylesheet" href="menu.css">
 <style>
 :root{color-scheme:light;--ink:#12303a;--coral:#e8432e;--sun:#ffc531;--sea:#0b7f8c;--paper:#fffdf7}
@@ -38,10 +40,12 @@ h1,h2{font-style:italic;font-weight:800;line-height:1;margin:0}
 #touch button{position:absolute;pointer-events:auto;touch-action:none;background:#12303a99;color:#fff;border-radius:50%;width:74px;height:74px;font-weight:600;font-size:15px;padding:0}
 #touch button.on{background:var(--coral)}#touch svg{width:32px;height:32px;display:block;margin:auto}
 body.t .sp{bottom:190px;width:120px}body.t .kmh{font-size:42px}body.t .help{display:none}
+/* keep clear of a phone's notch and home bar; these are 0 on every other screen */
+#touch{left:env(safe-area-inset-left);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom)}body.t .tl{margin:env(safe-area-inset-top) 0 0 env(safe-area-inset-left)}body.t #bar,body.t #map{margin:env(safe-area-inset-top) env(safe-area-inset-right) 0 0}body.t .sp{margin:0 env(safe-area-inset-right) env(safe-area-inset-bottom) 0}
 #stars{font-size:46px;color:#d99300;letter-spacing:2px;line-height:1.3;display:block}
 @media(max-width:640px){#map{width:104px;height:104px}.pos{font-size:40px}.help{max-width:55%;font-size:13px}.sp{width:130px}.kmh{font-size:48px}#cnt{font-size:100px}}
 @media(max-width:640px){.msg{top:27%}#bust{top:180px}.two .msg{top:19%}}
-@media(max-height:480px){body.t .sp{bottom:auto;top:12px;right:150px}body.t #touch{height:170px}#map{width:90px;height:90px}}
+@media(max-height:480px){body.t .sp{bottom:auto;top:12px;right:206px}body.t #touch{height:170px}#map{width:90px;height:90px}}
 #bust{left:50%;top:14px;width:min(240px,34vw);margin-left:max(-120px,-17vw);height:16px;border-radius:8px;background:#12303a99;overflow:visible;transition:opacity .2s}#bust b{display:block;height:100%;width:0;border-radius:8px;background:var(--coral)}#bust span{display:block;text-align:center;font-size:14px}
 .two #pv0{box-shadow:0 0 0 2px #12303a}.two .msg{font-size:clamp(24px,3.4vw,38px)}.two .kmh{font-size:46px}.two .sp{width:130px}.two .help{max-width:55%;font-size:14px}
 .two.side #map{right:auto;left:50%;top:14px;margin-left:-60px;width:120px;height:120px}.two.side #pv1 .tl{left:84px}.two.side #bar{top:auto;bottom:16px;right:auto;left:50%;transform:translateX(-50%);flex-direction:column}.two.side #pv0 .sp{right:76px}.two.side #pv1 .help{left:76px;max-width:45%}
@@ -98,7 +102,8 @@ const fmt=t=>{const c=Math.round(t*100);return floor(c/6000)+':'+String(floor(c/
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('costa.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('costa.'+k,JSON.stringify(v))}catch{}}};
 
 /* ---------- renderer ---------- */
-const canvas=$('c'),R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+const canvas=$('c'),R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});R.debug.checkShaderErrors=!/^http/.test(location.protocol); // asking for errors makes the page wait for every shader; the tests run from files and do ask
+const fontReady=()=>new Promise(ok=>{const l=$('kanit');if(!l||l.ready)ok();else{l.addEventListener('load',()=>ok(),{once:true});l.addEventListener('error',()=>ok(),{once:true})}});
 let pr=1;const soft=(()=>{const g=R.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return/swiftshader|llvmpipe|softpipe|software|basic render/i.test(e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'')})(); // true when the browser draws without a graphics card
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.toneMapping=T.ACESFilmicToneMapping;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(62,1,.3,2600);
@@ -206,12 +211,12 @@ const height=(x,z,y)=>{let h=land(x,z);if(y!=null&&deckG.size)h=max(h,deckY(x,z,
    Without that file, or if it cannot be read, the generated surfaces below are used instead. */
 await LOAD.stage(.74,'Preparing the road surfaces');
 const SURF=await(async()=>{const F=window.CostaSurfaces;window.CostaSurfaces=null;if(!F||!R.capabilities.isWebGL2)return null;try{
-  const S=F.size,low=!F.full&&(soft||matchMedia('(pointer:coarse)').matches),N=low?S/2:S,n=F.layers.length,A=new Uint8Array(N*N*4*n),B=new Uint8Array(N*N*4*n),at={};
+  const low=!F.full&&(F.small||soft||matchMedia('(pointer:coarse)').matches),S=F.small?F.size*2:F.size,N=low?S/2:S,n=F.layers.length,A=new Uint8Array(N*N*4*n),B=new Uint8Array(N*N*4*n),at={};
   const read=async(src,h)=>{const i=new Image();i.src=src;await i.decode();const c=document.createElement('canvas');c.width=N;c.height=N*h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0,N,N*h);return x.getImageData(0,0,N,N*h).data};
   await Promise.all(F.layers.map(async(l,k)=>{const[c,d]=await Promise.all([read(l.c,1),read(l.d,5)]),q=N*N,o=k*q*4;const m=[0,0,0];
     for(let i=0;i<q;i++){const j=i*4;for(let e=0;e<3;e++){A[o+j+e]=c[j+e];m[e]+=(c[j+e]/255)**2.2;B[o+j+e]=d[j+e*q*4]}A[o+j+3]=d[j+4*q*4];B[o+j+3]=d[j+3*q*4]}
     at[l.n]={k,m:l.m,avg:m.map(v=>v/q)}}));
-  const cards={};await Promise.all(Object.entries(F.cards||{}).map(async([k,src])=>{const i=new Image();i.src=src;await i.decode();const w=low?i.width/2:i.width,h=(low?i.height/2:i.height)/2,c=document.createElement('canvas');c.width=w;c.height=h*2;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0,w,h*2);const a=x.getImageData(0,0,w,h*2).data,d=a.slice(0,w*h*4);for(let q=3;q<d.length;q+=4)d[q]=a[q-3+w*h*4];cards[k]={d:new Uint8Array(d.buffer),w,h}}));
+  const cards={};await Promise.all(Object.entries(F.cards||{}).map(async([k,src])=>{const i=new Image();i.src=src;await i.decode();const half=low&&!F.small?2:1,w=i.width/half,h=i.height/half/2,c=document.createElement('canvas');c.width=w;c.height=h*2;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0,w,h*2);const a=x.getImageData(0,0,w,h*2).data,d=a.slice(0,w*h*4);for(let q=3;q<d.length;q+=4)d[q]=a[q-3+w*h*4];cards[k]={d:new Uint8Array(d.buffer),w,h}}));
   const tx=(d,srgb)=>{const t=new T.DataArrayTexture(d,N,N,n);t.format=T.RGBAFormat;if(srgb)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=soft?1:low?2:8;t.needsUpdate=true;return t};
   return{c:{value:tx(A,true)},d:{value:tx(B)},at,cards}}catch(e){console.warn('Photo surfaces are off:',e);return null}})();
 const C=h=>new T.Color(h);
@@ -580,7 +585,7 @@ for(const f of TH.arch){let b0=floor(TN*f);for(let d=-35,c=b0;d<=35;d++)if(abs(a
   const add=(g,m)=>{const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;grp.add(o);return o};
   add(merge([[box(.9,9,.9),'#fffdf7',-9.8,4.2,0],[box(.9,9,.9),'#fffdf7',9.8,4.2,0],[box(1.5,1.2,1.5),'#0b7f8c',-9.8,.4,0],[box(1.5,1.2,1.5),'#0b7f8c',9.8,.4,0]]),flat);
   const cv=document.createElement('canvas');cv.width=1024;cv.height=128;const x=cv.getContext('2d');const banner=()=>{x.fillStyle='#e8432e';x.fillRect(0,0,1024,128);for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.fillStyle=(i+j)&1?'#fff':'#12303a';x.fillRect(i*16,j*16,16,16);x.fillRect(896+i*16,j*16,16,16)}x.fillStyle='#fff';x.font='italic 800 98px Kanit,"Trebuchet MS",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('COSTA DRIVE',512,70)};banner();
-  const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;document.fonts?.load('italic 800 98px Kanit').then(()=>{banner();tx.needsUpdate=true}).catch(()=>{});
+  const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;fontReady().then(()=>document.fonts?.load('italic 800 98px Kanit')).then(()=>{banner();tx.needsUpdate=true}).catch(()=>{});
   const b=add(box(20.6,2.5,.7),new T.MeshStandardMaterial({map:tx}));b.position.y=8.3;
   const cc=document.createElement('canvas');cc.width=224;cc.height=48;const y=cc.getContext('2d');for(let i=0;i<14;i++)for(let j=0;j<3;j++){y.fillStyle=(i+j)&1?'#fff':'#1b2326';y.fillRect(i*16,j*16,16,16)}
   const ct=new T.CanvasTexture(cc);ct.colorSpace=T.SRGBColorSpace;ct.magFilter=T.NearestFilter;const l=add(new T.PlaneGeometry(13.4,2.9).rotateX(-PI/2),new T.MeshStandardMaterial({map:ct,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-8}));l.position.y=.24;l.castShadow=false;
@@ -1317,7 +1322,7 @@ const pose=(c,dt)=>{const e=1.4,m=c.m;if(c.ground)V.set((height(c.x-e,c.z,c.y)-h
   m.o.updateMatrix();const k=1-exp(-22*dt);m.wh.forEach((w,i)=>{V.set(w.x,0,w.z).applyMatrix4(m.o.matrix);const g=c.ground?clamp((surf(V.x,V.z,c)-V.y)*.9,-.09,.1):-.07;w.y=lerp(w.y,g,k);w.h.position.y=m.r+w.y;if(i<2)w.h.rotation.y=-c.st*.45*(1-.35*min(1,abs(vf)/50));w.w.rotation.x=(i<2?c.spin:c.spinR||0)*w.s});
   m.sw.quaternion.setFromAxisAngle(m.sax,c.st*1.9);if(m.drv){m.drv.show(m.o.visible&&!m.lod.n);m.drv.drive(c,dt,calm)}m.brake.value=c.brk?1:0;m.fl.forEach((f,i)=>{const n=c.nb||0,pop=c.cut>0&&c.th>.5&&n<.05&&c.type==1;f.visible=n>.05||pop;const e=pop?.35:n*(.75+vr()*.5);f.scale.set(.7+.5*e+vr()*.15,.7+.5*e+vr()*.15,.15+e);f.position.z=f.z0-.45*(.15+e)})};
 const surf=(x,z,c)=>c.dk?height(x,z,c.y)+.02:height(x,z)+.17*(1-ss(8,8.6,roadD(x,z)));
-const size=()=>{W=innerWidth;Hh=innerHeight;pr=min(devicePixelRatio||1,sqrt(TIERS[tier].px/(W*Hh)))*shrink;R.setPixelRatio(pr);R.setSize(W,Hh,false);post?.size(floor(W*pr),floor(Hh*pr));const duo=state!='menu'&&humans.length>1,side=W>Hh*1.2;
+let still=0;const size=()=>{still=0;W=innerWidth;Hh=innerHeight;pr=min(devicePixelRatio||1,sqrt(TIERS[tier].px/(W*Hh)))*shrink;R.setPixelRatio(pr);R.setSize(W,Hh,false);post?.size(floor(W*pr),floor(Hh*pr));const duo=state!='menu'&&humans.length>1,side=W>Hh*1.2;
   views=!duo?[[0,0,W,Hh]]:side?[[0,0,W/2,Hh],[W/2,0,W/2,Hh]]:[[0,0,W,Hh/2],[0,Hh/2,W,Hh/2]];document.body.classList.toggle('side',side);
   views.forEach((v,i)=>{const s=$('pv'+i).style;s.left=v[0]+'px';s.top=v[1]+'px';s.width=v[2]+'px';s.height=v[3]+'px'});
   if(state=='menu'){if(W>640)cam.setViewOffset(W,Hh,-190,0,W,Hh);else cam.setViewOffset(W,Hh,0,Hh*.32,W,Hh)}else cam.clearViewOffset()};
@@ -1373,6 +1378,8 @@ const ease=k=>{k=clamp(k,0,1);for(const c of cars){c.re=null;if(c.p0==null||hypo
 const frame=now=>{requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;if(loading)return;const dt=paused?0:clamp(raw,.001,.1);
   if(!paused){clock+=dt;acc+=dt;let n=0;while(acc>=1/60&&n<6){tick(1/60);acc-=1/60;n++}if(n==6)acc=0;ease(acc*60);for(const c of cars)pose(c,dt);animate();if(state!='menu')hud()}else ease(acc*60);
   engines(state!='menu'&&!paused&&!document.hidden);
+  if(paused&&++still>3){unease();return} // the picture behind the pause screen does not change
+  if(!paused)still=0;
   if(state=='menu'&&(DR||page!='car')){unease();if(page=='home'&&DR){if(HOME.live()){R.setPixelRatio(min(devicePixelRatio||1,sqrt(TIERS[tier].px/(W*Hh)))*shrink);R.setSize(W,Hh,false)}if(HOME.draw(raw,W,Hh,calm))dirty=true}if(page=='driver'&&DR){DR.studio().show('people');R.setPixelRatio(min(devicePixelRatio||1,sqrt(max(TIERS[tier].px,9e5)/(W*Hh))));R.setSize(W,Hh,false);DR.studio().draw(dt,W,Hh,calm);dirty=true}if(page=='car'){DR.studio().show('car');R.setPixelRatio(min(devicePixelRatio||1,sqrt(TIERS[tier].px/(W*Hh)))*shrink);R.setSize(W,Hh,false);DR.studio().draw(dt,W,Hh,calm);dirty=true}return}if(dirty){dirty=false;size()}
   watchSpeed(raw);const fx=post&&TIERS[tier].fx,split=views.length>1,k=fx?pr:1,rt=post?.main;R.setRenderTarget(null);R.setScissorTest(!fx&&split);
   views.forEach((v,i)=>{if(!humans[i])return;const y=Hh-v[1]-v[3],q=[v[0]*k,y*k,v[2]*k,v[3]*k].map(floor);view(humans[i],dt,v[2],v[3]);for(const h of humans)h.m.drv?.noHead(h==humans[i]&&state!='menu'&&!window.costa?.look&&camMode==4);if(fx){rt.viewport.set(...q);rt.scissor.set(...q);rt.scissorTest=split;R.setRenderTarget(rt)}else{R.setViewport(...q);R.setScissor(...q)}cull();R.render(scene,cam)});
@@ -1393,7 +1400,12 @@ addEventListener('keyup',e=>{const k=press(e);if(k)pads[k[0]][k[1]]=0});
 addEventListener('blur',()=>pause(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 addEventListener('resize',size);addEventListener('contextmenu',e=>{if(touch)e.preventDefault()});
 document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k,set=v=>{keys[k]=v;b.classList.toggle('on',!!v)};b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}set(1)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>set(0)});
-const swapWorld=cb=>{if(loading)return;if(TH==TRACKS[cf.track]){cb();return}loading=true;LOAD.busy(`Building ${cf.track}`);setTimeout(()=>{loadWorld(cf.track);loading=false;LOAD.done();cb()},60)};
+/* Builds the shaders of the whole map before they are needed. Without this each one is built when something first comes into view, and the game stutters.
+   Auto quality can switch to drawing without the extra effects, which needs its own set. */
+const warm=()=>{const was=R.getRenderTarget(),fx=post&&TIERS[tier].fx;try{for(const rt of fx?(opt.gq=='Auto'?[null,post.main]:[post.main]):[null]){R.setRenderTarget(rt);R.compile(scene,cam)}}finally{R.setRenderTarget(was)}
+  // Wait here and not with compileAsync, which fails if the map is changed while it waits.
+  const end=performance.now()+6000;return new Promise(ok=>{const look=()=>performance.now()>end||R.info.programs.every(p=>p.isReady())?ok():setTimeout(look,20);look()})};
+const swapWorld=cb=>{if(loading)return;if(TH==TRACKS[cf.track]){cb();return}loading=true;LOAD.busy(`Building ${cf.track}`);setTimeout(async()=>{loadWorld(cf.track);setTod(cf.tod);await warm();loading=false;LOAD.done();cb()},60)};
 /* The menus: menu.js has the main menu, screens.js the map, level, driver, car and setup screens. `solo` is the page to go back to when one screen is opened on its own,
    from the main menu or from the setup screen. Adventure levels bring their own map and time. */
 const DP=DR?['driver']:[];let page='home',solo='';const steps=()=>['home',isAdv()?'level':'track',...DP,'car','setup'];
@@ -1421,13 +1433,15 @@ const setupPage=()=>{const adv=isAdv(),duo=two(),l=LEVELS[opt.lvl],games=GAMES.f
     {page:'car',kind:duo?'Cars':'Car',name:[opt.car,...(duo?[opt.car2]:[])].join(' and '),pictures:['',...(duo?['2']:[])].map(n=>carPicture(carNo('car'+n),paintNo('paint'+n)))}]}};
 const SETUP=CostaSetup({back:()=>goBack(),start:()=>begin(),edit:p=>goPage(p,'setup'),redraw:()=>ui(),tick:()=>tick0(),press:()=>press0()});
 const tick0=()=>tone(520,.045,.05,'triangle'),press0=()=>{audio();tone(300,.06,.12,'triangle');tone(600,.1,.1,'triangle',.03)};
+let full=false;document.addEventListener('fullscreenchange',()=>{full=!!document.fullscreenElement});
 const HOME=CostaMenu({opt,modes:GAMES,about:GD,touch,drivers:!!DR,studio:()=>DR?.studio(),canDraw:()=>!!DR&&(tier>0&&!soft||!!window.costa?.live),
   warning:soft?'Your browser is drawing without the graphics card, so the game will run slowly. Turn on hardware acceleration in the browser settings, then restart it.':'',
   go:p=>goPage(p,'home'),play:m=>{opt.mode=m;store.set('opt',opt);sync();goNext()},tick:tick0,press:press0,
   facts:()=>[...(DR?[['Driver',DR.info(opt.driver).name]]:[]),['Car',opt.car],['Adventure stars',`${stars.reduce((a,b)=>a+(b||0),0)} of ${LEVELS.length*3}`]],
-  settings:()=>[{name:'Graphics',text:'Auto adjusts to your device. Fast runs smoother, High looks best.',items:['Auto','Fast','High'],now:['Auto','Fast','High'].indexOf(opt.gq),set:i=>{opt.gq=['Auto','Fast','High'][i];delete opt.tier;store.set('opt',opt);applyGfx()}},
+  settings:()=>[{name:'Graphics',text:'Auto adjusts to your device. Fast runs smoother, High looks best.',items:['Auto','Fast','High'],now:['Auto','Fast','High'].indexOf(opt.gq),set:i=>{opt.gq=['Auto','Fast','High'][i];delete opt.tier;store.set('opt',opt);applyGfx();setTimeout(warm,100)}},
    {name:'Sound',text:'Engines, tyres and menu sounds.',items:['On','Off'],now:sound?0:1,set:i=>{if(sound!=!i)flipSnd()}},
-   {name:'Camera',text:touch?'The view a race starts with.':'The view a race starts with. Press C while driving to change it.',items:CAMS.map(c=>c.n.replace(' camera','')),now:camMode,set:i=>{camMode=i;store.set('cam',i)}}]});
+   {name:'Camera',text:touch?'The view a race starts with.':'The view a race starts with. Press C while driving to change it.',items:CAMS.map(c=>c.n.replace(' camera','')),now:camMode,set:i=>{camMode=i;store.set('cam',i)}},
+   ...(document.fullscreenEnabled?[{name:'Screen',text:'Full screen hides the browser around the game.',items:['Window','Full screen'],now:+full,set:i=>{full=!!i;(i?document.documentElement.requestFullscreen({navigationUI:'hide'}):document.fullscreenElement&&document.exitFullscreen())?.catch?.(()=>{full=!!document.fullscreenElement})}}]:[])]});
 const leave=()=>{saveFree();page=isAdv()?'level':'home';solo='';toMenu();goPage(page)};$('next').onclick=()=>{opt.lvl++;store.set('opt',opt);ui();begin()};
 $('pz').onclick=()=>pause(!paused);$('resume').onclick=()=>pause(false);
 $('again').onclick=$('again2').onclick=()=>{saveFree();begin()};$('quit').onclick=$('quit2').onclick=leave;
@@ -1435,7 +1449,7 @@ $('cam').onclick=()=>{nextCam();pause(false)};$('back').onclick=()=>{if(state!='
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('The graphics context was lost. Reload the page to keep playing.')});
 addEventListener('pagehide',()=>{saveFree()});
 
-await LOAD.stage(.84,`Building ${cf.track}`);loadWorld(cf.track);applyGfx();setSnd();await LOAD.stage(.96,'Lighting the showroom');ui();toMenu();if(HOME.draw(.001,innerWidth,innerHeight,calm))dirty=true;LOAD.done();
+await LOAD.stage(.84,`Building ${cf.track}`);loadWorld(cf.track);applyGfx();setSnd();await LOAD.stage(.96,'Lighting the showroom');ui();toMenu();if(HOME.draw(.001,innerWidth,innerHeight,calm))dirty=true;LOAD.done();setTimeout(warm,600);
 // Hooks for automated playtests.
 window.costa={DR,CARS,build:()=>{sync();swapWorld(toMenu)},photo:!!SURF,cam,movers,LEVELS,stars,goPage,get cf(){return cf},get q(){return{tier,shrink,pr,soft}},setTier,get s(){return{state,me,humans,cars,cops,t,score,got,cd,stage,goals,bust}},tick,drive,at,near,get TN(){return TN},get track(){return track},get L(){return L},ramps,coins,houses,cells,height,land,roadD,deckG,keys,pads,opt,R,begin,auto(n){for(let i=0;i<n;i++){for(const c of humans){const a=drive(c,0),k=pads[c.hu];k.right=k.left=0;c.st=a.steer;k.up=a.thr;k.down=a.brk}tick(1/60)}}};
 requestAnimationFrame(frame)};

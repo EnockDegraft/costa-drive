@@ -108,4 +108,6 @@
 @media(max-height:500px) and (orientation:landscape){#garage .side{width:52vw;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}#garage .side>*{grid-column:1/-1}#garage .who h2{font-size:40px}#gspec{display:grid;grid-template-columns:repeat(3,auto);gap:0 14px;font-size:14px;line-height:1.25}#gspec div{display:flex;gap:6px;justify-content:space-between}#gspec i{display:none}#gcars button{height:62px;max-height:none;aspect-ratio:auto}
  #sfoot{bottom:10px;gap:14px}#stiles button{height:74px}#stiles b{font-size:15px;padding:18px 8px 4px}#stiles b span{font-size:13px}#sgo{width:230px;gap:5px}#best{font-size:13px;line-height:1.2}#sgo .main{min-height:48px;font-size:24px}
  #sside{bottom:96px;width:auto;right:var(--edge)}#setup h2{font-size:34px}#setup .about{margin-top:2px}#srows{gap:5px;margin-top:6px;max-width:560px}#srows span{display:none}}
+/* keep clear of a phone's notch and home bar */
+.scr{--edge:max(clamp(18px,5vw,84px),env(safe-area-inset-left),env(safe-area-inset-right))}.top{margin-top:env(safe-area-inset-top)}.side,#pside,#pstrip,#sside,#sfoot{margin-bottom:env(safe-area-inset-bottom)}#home{border:0 solid transparent;border-width:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 @media(prefers-reduced-motion:reduce){.scr,.scr *{animation:none!important;transition:none!important}}

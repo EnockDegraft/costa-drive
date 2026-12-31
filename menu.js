@@ -6,7 +6,7 @@ window.CostaLoad = (() => {
   const $ = i => document.getElementById(i), box = $('load'), bar = $('lbar').firstElementChild;
   /* The game's files in the order they must run, with their size in KB. Together they fill the first 70% of the bar.
      Only three and cars are needed; the game copes without the others. */
-  const FILES = [['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', 670, '3D engine'], ['cars.js', 2831, 'cars'], ['people.js', 191, 'people'], ['ghana.js', 51, 'Ghana Road'], ['drivers.js', 25, 'drivers'], ['surfaces.js', 4498, 'road surfaces']];
+  const FILES = [['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', 670, '3D engine'], ['cars.js', 2831, 'cars'], ['people.js', 191, 'people'], ['ghana.js', 51, 'Ghana Road'], ['drivers.js', 25, 'drivers'], matchMedia('(pointer: coarse)').matches ? ['surfaces-small.js', 1357, 'road surfaces'] : ['surfaces.js', 4498, 'road surfaces']]; // phones and tablets draw the photos at half size, so they load them at half size
   const total = FILES.reduce((a, f) => a + f[1], 0), got = FILES.map(() => 0); let at = 0, timer = 0;
   const show = (p, text) => { at = Math.max(at, Math.min(1, p)); bar.style.transform = `scaleX(${at})`; $('lpc').textContent = Math.floor(at * 100) + '%'; if (text) $('lmsg').textContent = text; };
   const count = (i, kb) => { got[i] = Math.max(got[i], Math.min(FILES[i][1], kb)); const next = FILES.findIndex((f, k) => got[k] < f[1]); show(got.reduce((a, b) => a + b) / total * .7, next < 0 ? 'Starting the engine' : `Loading ${FILES[next][2]}`); };

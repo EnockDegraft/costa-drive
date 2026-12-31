@@ -1,0 +1,14 @@
+{
+  "name": "Costa Drive",
+  "short_name": "Costa Drive",
+  "description": "A 3D arcade car game",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#050608",
+  "theme_color": "#050608",
+  "icons": [
+    {"src": "menu/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "menu/icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

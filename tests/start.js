@@ -4,8 +4,8 @@ const has = n => p => p.locator('#hnav button', {hasText: n});
 const parts = {
   /* The game behind a small web server that sends every file in pieces, so the bar can be watched. */
   async load(open) {
-    const lines = fs.readFileSync(path.join(ROOT, 'menu.js'), 'utf8').match(/const FILES = (\[\[.*?\]\]);/)[1], sizes = [...lines.matchAll(/\['([\w.]+)', (\d+)/g)];
-    check('the sizes behind the bar match the files', sizes.length == 5 && sizes.every(([, f, kb]) => Math.abs(fs.statSync(path.join(ROOT, f)).size / 1000 / kb - 1) < .1), sizes.map(s => s[1]).join());
+    const lines = fs.readFileSync(path.join(ROOT, 'menu.js'), 'utf8').match(/const FILES = (\[\[.*?\]\]);/)[1], sizes = [...lines.matchAll(/\['([\w.-]+)', (\d+)/g)];
+    check('the sizes behind the bar match the files', sizes.length == 6 && sizes.every(([, f, kb]) => Math.abs(fs.statSync(path.join(ROOT, f)).size / 1000 / kb - 1) < .1), sizes.map(s => s[1]).join());
     const server = http.createServer(async (q, a) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { a.writeHead(404).end(); return; }
       const b = fs.readFileSync(f); a.writeHead(200, {'Content-Type': {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg'}[path.extname(f)] || 'application/octet-stream'});
       for (let i = 0; i < b.length; i += 4e5) { a.write(b.subarray(i, i + 4e5)); if (b.length > 1e6) await new Promise(r => setTimeout(r, 60)); } a.end(); }).listen(0);
@@ -25,7 +25,7 @@ const parts = {
     check('Play is selected', await on() == 'Play'); await key('ArrowDown'); check('arrow keys move', await on() == 'Garage'); await key('KeyW'); await key('ArrowUp'); check('and go round', await on() == 'About');
     await key('Enter'); check('About opens', /MakeHuman/.test(await p.textContent('#hpane'))); await key('Escape'); check('Esc closes it and keeps the place', await p.locator('#hpane').count() == 0 && await on() == 'About');
     await has('Settings')(p).click(); const set = t => p.locator('.pick button', {hasText: new RegExp(`^${t}$`)}).click(), pressed = () => p.locator('.pick button[aria-pressed=true]').allTextContents();
-    await set('High'); await set('Off'); await set('Cockpit'); check('settings show the choice', (await pressed()).join() == 'High,Off,Cockpit', (await pressed()).join()); check('settings are kept', (await opt()).gq == 'High' && await p.evaluate(() => localStorage['costa.sound'] + localStorage['costa.cam']) == 'false4');
+    await set('High'); await set('Off'); await set('Cockpit'); check('settings show the choice', (await pressed()).join() == 'High,Off,Cockpit,Window', (await pressed()).join()); check('settings are kept', (await opt()).gq == 'High' && await p.evaluate(() => localStorage['costa.sound'] + localStorage['costa.cam']) == 'false4');
     await set('Fast'); await set('On'); await set('Chase'); await p.click('#hback');
     await has('Garage')(p).click(); await p.waitForFunction(() => !document.getElementById('garage').hidden && document.getElementById('load').hidden); await p.click('#gcars button:nth-child(3)'); await p.click('#gok'); check('Garage changes the car', (await opt()).car == 'Badger'); check('Choosing returns to the main menu', await front() && await p.evaluate(() => costa.s.state) == 'menu'); check('the menu shows the new car', /Badger/.test(await p.textContent('#hfoot')));
     await has('Drivers')(p).click(); await p.waitForFunction(() => costa.DR.stage?.man); await key('Escape'); check('Drivers opens, Esc returns', await front());
