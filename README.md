@@ -2,7 +2,7 @@
 
 **[Play Costa Drive](https://costadrivegame.vercel.app/)** on a computer, tablet or phone. There is nothing to install.
 
-A 3D arcade car game for the browser. Built with [three.js](https://threejs.org/).
+A 3D arcade car game for the browser, created by **De-Graft**. Built with [three.js](https://threejs.org/).
 
 ## Starting a game
 

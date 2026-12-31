@@ -1,5 +1,7 @@
 # Credits
 
+Costa Drive was created by De-Graft.
+
 ## Car models (`cars.js`)
 
 The three cars are based on **Car Concept** from the

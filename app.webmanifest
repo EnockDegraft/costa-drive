@@ -1,7 +1,7 @@
 {
   "name": "Costa Drive",
   "short_name": "Costa Drive",
-  "description": "A 3D arcade car game",
+  "description": "A 3D arcade car game created by De-Graft",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
