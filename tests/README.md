@@ -25,6 +25,9 @@ This takes a minute or two and ends with an error code if anything failed. It ru
 | `node maps.js "Palm Coast" Night` | Race, ramps, coins and police chases on a map (all maps if you give no name) |
 | `node adventure.js 1 8` | Plays the given Adventure levels (all 12 if you give none) |
 | `node menus.js` | Menu pages on desktop and phone, starting each mode, and Adventure unlocking |
+| `node drivers.js menu` | Choosing a driver by mouse, keyboard and touch, on five screen sizes, and that the choice is kept |
+| `node drivers.js car ato` | That driver in all three cars: head clear of the roof, hands on the wheel at full lock, and moving with braking, power, corners and crashes |
+| `node drivers.js faults` | The game without a driver file, two players with different drivers, and no memory left behind |
 | `node split-screen.js` | Two-player controls and all five cameras |
 | `node ghana-road.js` | Ghana Road is an extra map: its menu card, every mode, its own records, and the game without its file |
 | `node flyovers.js` | Ghana Road's six flyovers: drive over each one both ways and at speed, drive under it, lean on its rails, hit it from every side to check that it never bounces the car, and check that the police follow |

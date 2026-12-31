@@ -8,20 +8,24 @@ let failed = 0;
 const check = (name, ok, info = '') => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${info === '' ? '' : ': ' + info}`); };
 
 // fn gets open(contextOptions, savedGameOptions, file), which returns a page with the game loaded.
-// Any script error on the page counts as a failure.
+// Any script error on the page counts as a failure. A driver file that is not in this copy does not: the game handles that.
 const run = async fn => {
   const browser = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
   const open = async (context = {}, saved = {}, file = GAME) => {
     const page = await (await browser.newContext({viewport: {width: 320, height: 200}, ...context})).newPage();
     page.on('pageerror', e => check('no script errors', false, e.stack.slice(0, 300)));
-    page.on('console', m => m.type() == 'error' && !m.text().includes('ERR_FAILED') && check('no console errors', false, m.text().slice(0, 300)));
+    page.on('console', m => m.type() == 'error' && !m.text().includes('ERR_FAILED') && !/drivers\/\w+\.js$/.test(m.location().url) && check('no console errors', false, m.text().slice(0, 300)));
     await page.route('**/*', r => {
       const u = r.request().url();
       if (u.startsWith('file:')) return r.continue();
       if (u.includes('three.min.js')) return fs.existsSync(THREE) ? r.fulfill({contentType: 'text/javascript', body: fs.readFileSync(THREE)}) : r.continue();
       return r.abort(); // fonts are not needed here
     });
-    await page.addInitScript(o => { if (!localStorage.getItem('costa.opt')) localStorage.setItem('costa.opt', JSON.stringify(o)); }, saved);
+// Write the starting settings once, on an empty page, so that a reload shows what the game itself saved.
+    const blank = 'file://' + path.join(__dirname, 'blank.html');
+    await page.route(blank, r => r.fulfill({contentType: 'text/html', body: '<title>blank</title>'}));
+    await page.goto(blank);
+    await page.evaluate(o => localStorage.setItem('costa.opt', JSON.stringify(o)), saved);
     await page.goto('file://' + file);
     await page.waitForFunction('window.costa', null, {timeout: 30000});
     return page;

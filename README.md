@@ -4,7 +4,7 @@ A 3D arcade car game for the browser. Built with [three.js](https://threejs.org/
 
 ## Starting a game
 
-The menu is one page per choice: game type, level, city, time of day, then car. Adventure levels already fix the city and time, so they skip those two pages.
+The menu is one page per choice: game type, level, city, time of day, driver, then car. Adventure levels already fix the city and time, so they skip those two pages.
 
 ## Modes
 
@@ -36,6 +36,18 @@ Each map can be driven by day, at sunset or at night. The tarmac turns damp and 
 
 There are six paint colours.
 
+## Drivers
+
+| Driver | Quality | Effect |
+|---|---|---|
+| Ato | Fast Driving | 1.5% more top speed |
+| Enock | Fast Driving | 3% more acceleration |
+| Sam | Best Controls | 2.5% more grip |
+
+Look round the drivers with the arrows, the portraits or the arrow keys, drag to turn one, and press the confirm button to choose. In a two-player race each player has their own driver, and the choices are remembered. The driver sits in the car with both hands on the wheel, steers, leans in corners, moves under braking and power, and jolts in a crash. Rivals, police and traffic cars have no visible driver.
+
+Each driver is a file in `drivers/`, loaded only when needed. If one is missing or cannot load, the menu says so and the car drives with an empty seat.
+
 ## Driving
 
 - **Engine:** each car has its own gears and power curve, and the engine sound follows the revs.
@@ -56,7 +68,7 @@ If the game is slow everywhere, check that hardware acceleration is on in the br
 
 ## Play
 
-Open `index.html` in a browser, and keep `cars.js` and `ghana.js` in the same folder. There is no build step. You need an internet connection, because three.js and the font load from a CDN.
+Open `index.html` in a browser, and keep `cars.js`, `ghana.js`, `drivers.js` and the `drivers` folder beside it. There is no build step. You need an internet connection, because three.js and the font load from a CDN.
 
 ## Controls
 
