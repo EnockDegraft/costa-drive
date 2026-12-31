@@ -303,7 +303,7 @@ const build = k => {
 /* ---------- the entry, in the same form as the other maps ---------- */
 return {
   d: 'Accra: Neoplan to Pokuase, back down the N6', key: 'ghana.n6.', peak: M([165, 175, 0]), top: 62, dust: '#b0693f', arch: [],
-  seed: 27, inland: 10, hills: 150, grass: .3, bush: 330, apron: 40, flame: 9, wind: .7, wet: {Day: 0, Sunset: .08, Night: .4}, kerb: ['#e4e0d4', '#1d1f20'], road: {rs: [0, .55], dirt: '#a0603a'},
+  seed: 27, soil: 1, inland: 10, hills: 150, grass: .3, bush: 330, apron: 40, flame: 9, wind: .7, wet: {Day: 0, Sunset: .08, Night: .4}, kerb: ['#e4e0d4', '#1d1f20'], road: {rs: [0, .55], dirt: '#a0603a'},
   mood: {
     Day: {top: ['#2f74ba', .9], hor: ['#dccfb6', 1.03], sun: '#fff0d2', si: 4.7, gc: ['#9c6a44', .6], air: [.0013, .017, .4], drift: .1, shade: .45},
     Sunset: {top: ['#4a4f8c', .8], hor: ['#ee9a5c', 1], gc: ['#8a4c34', .55], air: [.0016, .018, .65], drift: .12},
