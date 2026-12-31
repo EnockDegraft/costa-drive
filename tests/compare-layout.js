@@ -3,8 +3,8 @@
 const {run, check, MAPS, GAME} = require('./lib');
 const {execFileSync} = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const ref = process.argv[2] || 'HEAD', dir = fs.mkdtempSync(path.join(os.tmpdir(), 'costa-')), show = f => execFileSync('git', ['show', `${ref}:${f}`], {cwd: path.join(__dirname, '..'), maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore']});
-fs.writeFileSync(path.join(dir, 'index.html'), show('index.html'));
-try { fs.writeFileSync(path.join(dir, 'cars.js'), show('cars.js')); } catch { /* older versions have no cars.js */ }
+const files = execFileSync('git', ['ls-tree', '--name-only', ref, './'], {cwd: path.join(__dirname, '..'), encoding: 'utf8'}).split('\n').filter(f => /\.(html|js|css)$/.test(f));
+for (const f of files) fs.writeFileSync(path.join(dir, f), show(f));
 run(async open => {
   const read = async (map, file) => {
     const p = await open({}, {track: map, gq: 'Fast'}, file), r = await p.evaluate(() => {
@@ -13,6 +13,6 @@ run(async open => {
     });
     await p.context().close(); return r;
   };
-  const old = await open({}, {gq: 'Fast'}, path.join(dir, 'index.html')), had = await old.evaluate(() => [...new Set(costa.LEVELS.map(l => l.track))]); await old.context().close();
+  const old = await open({}, {gq: 'Fast'}, path.join(dir, 'index.html')), had = await old.evaluate(() => { costa.goPage('track'); return [...document.querySelectorAll('.card b')].map(b => b.textContent); }); await old.context().close();
   for (const map of MAPS) { if (!had.includes(map)) { console.log(`skip ${map}: not in ${ref}`); continue; } const [a, b] = await Promise.all([read(map, path.join(dir, 'index.html')), read(map, GAME)]); for (const k in a) check(`${map}: ${k} unchanged since ${ref}`, a[k] == b[k]); }
 }).finally(() => fs.rmSync(dir, {recursive: true, force: true}));

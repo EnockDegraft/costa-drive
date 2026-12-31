@@ -4,7 +4,7 @@ A 3D arcade car game for the browser. Built with [three.js](https://threejs.org/
 
 ## Starting a game
 
-The menu is one page per choice: game type, level, city, time of day, driver, then car. Adventure levels already fix the city and time, so they skip those two pages.
+The main menu has **Play**, **Garage**, **Drivers**, **Settings** (graphics, sound and camera) and **About** (controls and credits). It works with a mouse, touch, or the arrow keys, Enter and Esc. Play offers the four games, then one page per choice: level, city, time of day, driver and car. Adventure levels already fix the city and time, so they skip those two pages.
 
 ## Modes
 
@@ -64,11 +64,11 @@ Press C, or use **Change camera** on the pause screen: chase, far, close, hood a
 
 The maps are laid out in code and covered with photo-scanned surfaces and leaves from `surfaces.js`. Without that file the game draws its own simpler surfaces. The people beside the road and in the grandstand come from `people.js`; without it four maps are empty and Ghana Road uses simple figures. The cars are 3D models, credited below, and the small menu pictures are screenshots of the game. **Auto** (the default) watches the frame rate and lowers the quality until the game runs smoothly. **Fast** starts light, and **High** has bloom, wet-road reflections, soft contact shadows and thick grass. Change it on the car page.
 
-If the game is slow everywhere, check that hardware acceleration is on in the browser settings. The first menu page warns you when it is off.
+If the game is slow everywhere, check that hardware acceleration is on in the browser settings. The main menu warns you when it is off. On slow devices the main menu shows a picture of the car in place of the live 3D one.
 
 ## Play
 
-Open `index.html` in a browser, and keep `cars.js`, `ghana.js`, `people.js`, `drivers.js`, `surfaces.js` and the `drivers` folder beside it. There is no build step. You need an internet connection, because three.js and the font load from a CDN.
+Open `index.html` in a browser, and keep the other `.js` files, `menu.css` and the `drivers` and `menu` folders beside it. There is no build step. You need an internet connection, because three.js and the font load from a CDN.
 
 ## Controls
 

@@ -30,7 +30,7 @@ run(async open => {
   await go({...G, mode: 'Free drive'});
   check('leaving the map puts you back on the road', await p.evaluate(() => { const c = costa, m = c.s.me; m.x = 640; m.z = 0; m.y = 10; for (let i = 0; i < 300; i++) c.tick(1 / 60); return c.roadD(m.x, m.z) < 9; }));
 
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'costa-')); for (const f of ['index.html', 'cars.js']) fs.copyFileSync(path.join(path.dirname(GAME), f), path.join(dir, f));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'costa-')); for (const f of ['index.html', 'menu.js', 'menu.css', 'cars.js']) fs.copyFileSync(path.join(path.dirname(GAME), f), path.join(dir, f));
   const q = await (await p.context().browser().newContext()).newPage(); await q.addInitScript(() => localStorage.setItem('costa.opt', '{"track":"Ghana Road","gq":"Fast"}'));
   await q.route('**/*', r => { const u = r.request().url(); return u.startsWith('file:') ? r.continue() : u.includes('three.min.js') ? r.fulfill({contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, 'node_modules/three/build/three.min.js'))}) : r.abort(); });
   await q.goto('file://' + path.join(dir, 'index.html')); await q.waitForFunction('window.costa', null, {timeout: 30000});

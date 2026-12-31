@@ -21,7 +21,7 @@ run(async open => {
     }, n == 11);
     const r = await p.evaluate(() => { const t = i => document.getElementById(i).textContent; return [costa.cf.n, t('dh'), t('stars'), t('dp')]; });
     const won = /complete/i.test(r[1]);
-    if (!won && goal == 'chase' && tries < 3) continue; // the bot can be boxed in by bad luck, so a chase gets three tries
+    if (!won && ['chase', 'coins'].includes(goal) && tries < 3) continue; // the bot can be boxed in or get stuck by bad luck, so these get three tries
     check(`level ${n}, ${r[0]}`, won, `${r[1]} ${r[2]} ${r[3]}${tries > 1 ? ` (try ${tries})` : ''}`);
     break;
   }

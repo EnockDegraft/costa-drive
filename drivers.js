@@ -113,7 +113,7 @@ const seat = (A, m, type) => {
 /* Puts a driver in a car. The car may be gone by the time the file arrives, so ask first. */
 const board = (m, type, id, alive) => load(id).then(A => { if (!alive()) return null; m.drv?.dispose(); return m.drv = seat(A, m, type); }).catch(e => { console.warn('Driver not available:', e.message); return null; });
 
-/* ---------- selection scene: a night garage ---------- */
+/* ---------- the studio: a night garage for the drivers ('people'), a dark showroom for the car alone ('car') ---------- */
 let stage = null;
 const makeStage = () => {
   const s = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 60), R = game.R; s.background = new T.Color('#05070d'); s.fog = new T.Fog('#05070d', 7, 19);
@@ -127,6 +127,26 @@ const makeStage = () => {
   const lamp = (c, i, a, p, t) => { const l = new T.SpotLight(c, i, 0, a, .7, 1.6); l.position.set(...p); l.target.position.set(...t); s.add(l, l.target); return l; };
   const key = lamp('#ffe9d2', 46, .42, [2.1, 3.3, 3.6], [0, 1.2, 0]); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0006; key.shadow.normalBias = .02; key.shadow.camera.near = 1; key.shadow.camera.far = 9;
   lamp('#5f86d8', 90, .9, [1.5, 4.6, -1.6], [1.2, 1.4, -5.2]); lamp('#9dbbff', 24, .5, [-3, 2.2, 3.2], [0, 1.1, 0]); lamp('#3f86ff', 70, .5, [-2.4, 2.8, -2.6], [0, 1.35, 0]); lamp('#ff5a2a', 60, .5, [2.6, 2.5, -2.6], [0, 1.2, 0]);
+  const garage = s.children.slice(), garageLight = s.environment;
+  /* The showroom is made the first time it is needed. A copy of the car hangs upside down below the glossy floor: that is the reflection. */
+  let hall = null, view = 'people', twin = null;
+  const makeHall = () => {
+    const g = new T.Group(), e = new T.Scene(), strip = (w, d, x, y, z, c, k, tilt = 0) => { const b = box(w, .06, d, glow(c, k), x, y, z); b.rotation.z = tilt; return b; };
+    // What the paint mirrors: long lamps overhead, a warm wall on one side and a cool one on the other.
+    e.add(box(24, 10, 24, new T.MeshBasicMaterial({color: '#07080b', side: T.BackSide}), 0, 4, 0), strip(.7, 13, -1.5, 5, 0, '#fff6ea', 13), strip(.35, 13, 1.7, 5, 0, '#fff6ea', 9), strip(.5, 11, -5.6, 3.4, 0, '#ff6a45', 9, 1.1), strip(.5, 11, 5.6, 3.2, 0, '#9fb6d8', 7, -1.1), strip(9, .5, 0, 2.4, 9, '#ffffff', 5), strip(14, .3, 0, .9, -9, '#ff5a3c', 7));
+    const pm = new T.PMREMGenerator(R), light = pm.fromScene(e, .012).texture; pm.dispose();
+    const haze = (c, w, h, x, y, z, o) => { const k = document.createElement('canvas'); k.width = k.height = 128; const q = k.getContext('2d'), f = q.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 8; i++) f.addColorStop(i / 8, `rgba(255,255,255,${(1 - i / 8) ** 2.2})`); q.fillStyle = f; q.fillRect(0, 0, 128, 128); const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({map: new T.CanvasTexture(k), color: c, transparent: true, opacity: o, blending: T.AdditiveBlending, depthWrite: false, fog: false})); m.position.set(x, y, z); return m; };
+    g.add(haze('#d8432c', 26, 7.5, 1, .7, -9, .55), haze('#5d7698', 20, 9, -7, 3.4, -9.4, .3));
+    for (const u of [1, -1]) { // lamps, and their mirror image
+      g.add(box(16, .035, .035, glow('#ff5236', u > 0 ? 5 : 2), 1.2, .42 * u, -7.6));
+      for (const [x, z, l] of [[-2.1, -2.2, 6], [.2, -2.2, 6], [2.5, -2.2, 6]]) g.add(box(.09, .03, l, glow('#fff1e0', u > 0 ? 4.5 : 1.7), x, 3.5 * u, z));
+      for (let i = 0; i < 9; i++) g.add(box(.22, 3.3, .3, new T.MeshStandardMaterial({color: '#0d0f13', roughness: .7}), -7.2 + i * 2.1, 1.65 * u, -7.9)); }
+    // This floor only darkens under the car. It has no shine of its own, so the lamps behind the car leave no glare on it.
+    const ground = new T.Mesh(new T.PlaneGeometry(40, 40).rotateX(-PI / 2), new T.MeshStandardMaterial({color: '#17181d', roughness: 1, envMapIntensity: 0, transparent: true, opacity: .8})); ground.material.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight=totalDiffuse;\n#include <opaque_fragment>'); }; ground.receiveShadow = true; g.add(ground);
+    const spot = (c, i, a, p, t, o = .8) => { const l = new T.SpotLight(c, i, 0, a, o, 1.6); l.position.set(...p); l.target.position.set(...t); g.add(l, l.target); return l; };
+    const top = spot('#fff0dd', 62, .62, [-.6, 5.4, 1.6], [0, .4, 0]); top.castShadow = true; top.shadow.mapSize.set(1024, 1024); top.shadow.bias = -.0006; top.shadow.normalBias = .03; top.shadow.camera.near = 2; top.shadow.camera.far = 9;
+    spot('#ff6a48', 90, .5, [4.6, 1.9, -4.2], [0, .6, 0]); spot('#8fb0dc', 70, .5, [-5, 2.4, -3.4], [0, .6, 0]); s.add(g); return {g, light, top}; };
+  const show = v => { if (v == view) return; if (v == 'car') hall ||= makeHall(); view = v; for (const o of garage) o.visible = v != 'car'; if (hall) hall.g.visible = v == 'car'; s.environment = v == 'car' ? hall.light : garageLight; carKey = ''; };
   const spin = new T.Group(); s.add(spin); let man = null, want = null, t = 0, dim = 0, yaw = 0, drag = null, vis = null, nodT = 9, side = 1, car = null, carKey = '', slow = 0;
   const E = new T.Euler(), rq = (x, y, z) => new Q4().setFromEuler(E.set(x, y, z, 'YXZ')), hipAt = v3();
   const idle = dt => { // breathing, shifting weight, looking around, blinking
@@ -136,12 +156,21 @@ const makeStage = () => {
       const ft = v3(e * (abs(R0['foot.' + n].x) * .72), R0['foot.' + n].y, R0['foot.' + n].z + (e > 0 ? .03 : -.02)); B.reach('thigh.' + n, 'shin.' + n, 'foot.' + n, B.len['leg' + n], ft, v3(e * .13, .5, 2.5)); B.set('foot.' + n, rq(0, e * .16, 0)); }
     B.blink(dt); };
   const swap = async id => { want = id; if (man?.id == id) { dim = max(dim, 0); return 'here'; } const A = await load(id); if (want != id) return 'stale'; man && (man.leave = 1); await new Promise(r => setTimeout(r, man ? 170 : 0)); if (want != id) return 'stale'; man?.B.dispose(); const B = body(A, game.tier() ? 0 : 1); B.root.traverse(o => { o.castShadow = !!o.isMesh; }); spin.add(B.root); man = {id, B, age: 0}; yaw = 0; return 'new'; };
-  const park = () => { const k = game.carKey(); if (k == carKey) return; car?.dispose(); car = game.showCar(); carKey = k; if (car) { car.o.position.set(-.35, 0, -2.75); car.o.rotation.set(0, 1.05, 0); s.add(car.o); } };
-  return {swap, get man() { return man; }, nod() { nodT = 0; }, turnBy(d) { yaw = clamp(yaw + d, -PI, PI); drag = 1; }, letGo() { drag = null; }, clear() { car?.dispose(); car = null; carKey = ''; man?.B.dispose(); man = null; want = null; },
-    draw(dt, W, H, calm) { t += calm ? dt * .5 : dt; nodT += dt; park(); if (man) { man.age += dt; if (!drag) yaw = damp(yaw, 0, 1.2, dt); if (game.tier() > 0 || !(slow ^= 1)) idle(game.tier() > 0 ? dt : dt * 2); spin.rotation.y = yaw + .16; }
+  const unpark = () => { twin?.removeFromParent(); twin = null; car?.dispose(); car = null; carKey = ''; };
+  const park = () => { const k = game.carKey(); if (k == carKey) return; unpark(); car = game.showCar(); carKey = k; if (!car) return;
+    if (view != 'car') { car.o.position.set(-.35, 0, -2.75); car.o.rotation.set(0, 1.05, 0); }
+    s.add(car.o); if (view == 'car') { twin = car.o.clone(); twin.scale.y = -1; twin.traverse(o => { o.castShadow = o.receiveShadow = false; }); s.add(twin); } };
+  /* The car alone, seen low from the front corner. The camera drifts slowly; it stands still for people who ask for less motion. */
+  const showroom = (dt, W, H, calm) => { t += calm ? 0 : dt; dim = damp(dim, 1, 2.2, dt); park();
+    const tall = H > W * 1.05, ph = -.62 + sin(t * .13) * .13, d = tall ? 17 : clamp(9.6 - (W / H - 1.3) * 1.2, 7.9, 9.6), y = .92 + sin(t * .09) * .12;
+    cam.aspect = W / H; cam.fov = tall ? 30 : 27; if (tall) cam.setViewOffset(W, H, 0, H * .16, W, H); else cam.setViewOffset(W, H, -W * .16, 0, W, H);
+    cam.position.set(sin(ph) * d, y, cos(ph) * d); cam.lookAt(0, .66, 0); cam.updateProjectionMatrix(); const L = game.lamps, a = L.head.value, b = L.tail.value; L.head.value = .55; L.tail.value = .8; render(hall.top, W, H); L.head.value = a; L.tail.value = b; };
+  const render = (lamp, W, H) => { const ex = R.toneMappingExposure, sh = R.shadowMap.autoUpdate; R.toneMappingExposure = .95 * (.12 + .88 * dim); R.shadowMap.autoUpdate = true; lamp.castShadow = game.tier() > 0; R.setRenderTarget(null); R.setScissorTest(false); R.setViewport(0, 0, W, H); R.render(s, cam); R.toneMappingExposure = ex; R.shadowMap.autoUpdate = sh; };
+  return {swap, show, get view() { return view; }, get man() { return man; }, nod() { nodT = 0; }, turnBy(d) { yaw = clamp(yaw + d, -PI, PI); drag = 1; }, letGo() { drag = null; }, clear() { unpark(); man?.B.dispose(); man = null; want = null; },
+    draw(dt, W, H, calm) { if (view == 'car') { showroom(dt, W, H, calm); return; } t += calm ? dt * .5 : dt; nodT += dt; park(); if (man) { man.age += dt; if (!drag) yaw = damp(yaw, 0, 1.2, dt); if (game.tier() > 0 || !(slow ^= 1)) idle(game.tier() > 0 ? dt : dt * 2); spin.rotation.y = yaw + .16; }
       dim = damp(dim, man && !man.leave ? 1 : 0, man?.leave ? 16 : 5, dt); const phone = W <= 640, vh = phone ? H * .5 : H, a = W / H, ly = phone ? 1.42 : .97, d = phone ? 3.5 : 4.6, ph = calm ? 0 : sin(t * .18) * .16;
       cam.aspect = a; cam.fov = phone ? 32 : 27; if (phone) cam.setViewOffset(W, H, 0, H * .25, W, H); else cam.setViewOffset(W, H, W > 900 ? -190 : -170, 0, W, H); cam.position.set(sin(ph) * d, 1.42, cos(ph) * d); cam.lookAt(0, ly, 0); cam.updateProjectionMatrix();
-      const ex = R.toneMappingExposure, sh = R.shadowMap.autoUpdate; R.toneMappingExposure = .95 * (.12 + .88 * dim); R.shadowMap.autoUpdate = true; key.castShadow = game.tier() > 0; R.setRenderTarget(null); R.setScissorTest(false); R.setViewport(0, 0, W, H); R.render(s, cam); R.toneMappingExposure = ex; R.shadowMap.autoUpdate = sh; }};
+      render(key, W, H); }};
 };
 const studio = () => stage ||= makeStage();
 return {LIST, info, load, board, studio, get stage() { return stage; }};
