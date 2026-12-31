@@ -11,10 +11,10 @@ const check = (name, ok, info = '') => { if (!ok) failed++; console.log(`${ok ? 
 // Any script error on the page counts as a failure. A driver file that is not in this copy does not: the game handles that.
 const run = async fn => {
   const browser = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
-  const open = async (context = {}, saved = {}, file = GAME) => {
+  const open = async (context = {}, saved = {}, file = GAME, expected = null) => { // expected: a console error this page is allowed to have
     const page = await (await browser.newContext({viewport: {width: 320, height: 200}, ...context})).newPage();
     page.on('pageerror', e => check('no script errors', false, e.stack.slice(0, 300)));
-    page.on('console', m => m.type() == 'error' && !m.text().includes('ERR_FAILED') && !/drivers(\/\w+)?\.js$/.test(m.location().url) && check('no console errors', false, m.text().slice(0, 300)));
+    page.on('console', m => m.type() == 'error' && !expected?.test(m.text()) && !m.text().includes('ERR_FAILED') && !/drivers(\/\w+)?\.js$/.test(m.location().url) && check('no console errors', false, m.text().slice(0, 300)));
     await page.route('**/*', r => {
       const u = r.request().url();
       if (u.startsWith('file:')) return r.continue();

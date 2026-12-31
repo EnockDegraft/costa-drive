@@ -16,7 +16,7 @@ npx playwright install chromium
 npm test
 ```
 
-This takes a minute or two and ends with an error code if anything failed. It runs three browsers at a time. On a smaller machine, use `JOBS=1 npm test`.
+This takes several minutes and ends with an error code if anything failed. It runs three browsers at a time. On a smaller machine, use `JOBS=1 npm test`.
 
 ## Run one part
 
@@ -27,6 +27,12 @@ This takes a minute or two and ends with an error code if anything failed. It ru
 | `node start.js load` | The loading bar against real downloads, and what happens when a needed file is missing |
 | `node start.js home` | The main menu by keyboard and mouse, Settings, Garage and Drivers, and the fit on seven screen sizes |
 | `node menus.js` | The map, level, driver, car and setup screens on desktop and phone, starting each mode, Adventure unlocking, and the fit on seven screen sizes |
+| `node journey.js maps "Ghana Road"` | Every mode on that map, started through the real screens, then driven, restarted and quit (all maps if you give no name) |
+| `node journey.js saved` | Records, stars and settings from an older version are kept, and a damaged save does not stop the game |
+| `node journey.js keys` | The whole way without a mouse, and no movement for people who ask for less motion |
+| `node journey.js hurry` | Double clicks, Escape while loading, and turning the phone on the way |
+| `node journey.js pictures` | Pictures load only when needed, and the menus work without them |
+| `node journey.js memory` | Going round all the screens and into races leaves nothing behind |
 | `node drivers.js menu` | Choosing a driver by mouse, keyboard and touch, on five screen sizes, and that the choice is kept |
 | `node drivers.js car ato` | That driver in all three cars: head clear of the roof, hands on the wheel at full lock, and moving with braking, power, corners and crashes |
 | `node drivers.js faults` | The game without one driver file or without `drivers.js`, two players with different drivers, and no memory left behind |
