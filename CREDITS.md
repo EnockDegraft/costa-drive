@@ -20,7 +20,7 @@ No real car brand, and nothing from another game, is used.
 The bodies and skeletons are based on the [MakeHuman](http://www.makehumancommunity.org/) base mesh, released as
 [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The clothes were modelled for this game.
 Sam is an invented person: the face was made with an AI image generator.
-Ato and Enock are real people, modelled from photos and included with their agreement. Their likeness is not covered by the CC0 terms above.
+Kojo and Enock are real people, modelled from photos and included with their agreement. Their likeness is not covered by the CC0 terms above.
 
 ## People beside the road (`people.js`)
 

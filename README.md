@@ -44,7 +44,7 @@ There are six paint colours. The figures in the garage (top speed, 0 to 100 km/h
 
 | Driver | Quality | Effect |
 |---|---|---|
-| Ato | Fast Driving | 1.5% more top speed |
+| Kojo | Fast Driving | 1.5% more top speed |
 | Enock | Fast Driving | 3% more acceleration |
 | Sam | Best Controls | 2.5% more grip |
 

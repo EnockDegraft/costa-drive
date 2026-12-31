@@ -35,7 +35,7 @@ This takes several minutes and ends with an error code if anything failed. It ru
 | `node journey.js smooth` | Shaders are ready before a race starts, a paused game stops drawing, and phones load the small road photos |
 | `node journey.js memory` | Going round all the screens and into races leaves nothing behind |
 | `node drivers.js menu` | Choosing a driver by mouse, keyboard and touch, on five screen sizes, and that the choice is kept |
-| `node drivers.js car ato` | That driver in all three cars: head clear of the roof, hands on the wheel at full lock, and moving with braking, power, corners and crashes |
+| `node drivers.js car kojo` | That driver in all three cars: head clear of the roof, hands on the wheel at full lock, and moving with braking, power, corners and crashes |
 | `node drivers.js faults` | The game without one driver file or without `drivers.js`, two players with different drivers, and no memory left behind |
 | `node people.js` | People on every map, none on a road, and the game with that file missing or damaged |
 | `node surfaces.js` | Photo surfaces on every map, and the game with that file missing or damaged |
